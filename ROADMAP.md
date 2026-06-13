@@ -3,10 +3,11 @@
 Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
 
 ## 📍 Durum
-- Aktif faz: **Phase 2 — Config şeması & okuma (TAMAM)**
-- Aktif görev: — (Phase 2 bitti, Phase 3 onayı bekleniyor)
-- Son tamamlanan: **Phase 2** (config şeması + okuma + doğrulama, typecheck/lint/compile temiz)
-- Sıradaki: **Phase 3 — CodeActionProvider iskeleti**
+- Aktif faz: **Phase 3 — CodeActionProvider iskeleti (TAMAM)**
+- Aktif görev: — (Phase 3 bitti, Phase 4 onayı bekleniyor)
+- Son tamamlanan: **Phase 3** (Dart diline register, statik aksiyon, typecheck/lint/compile temiz)
+- Sıradaki: **Phase 4 — Widget tespiti (heuristik)**
+- Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
 - Son güncelleme: 2026-06-13
 
 ## Karar Günlüğü
@@ -70,8 +71,8 @@ test/
 ### Phase 3 — CodeActionProvider iskeleti
 **Amaç:** Dart diline register; statik test aksiyonu.
 **Kabul:** Dart dosyasında cmd+. menüde "Wrap with MxTest" görünüyor.
-- [ ] 3.1 wrap/wrapAction.ts statik aksiyon
-- [ ] 3.2 extension.ts'te registerCodeActionsProvider (dil: dart)
+- [x] 3.1 wrap/wrapAction.ts — WrapWithWidgetProvider + WRAP_ACTION_KIND (RefactorRewrite.wrappy), statik "Wrap with MxTest"
+- [x] 3.2 extension.ts'te registerCodeActionsProvider (dil: dart, scheme: file) + metadata
 
 ### Phase 4 — Widget tespiti (heuristik)
 **Amaç:** İmleçteki widget aralığını bul.

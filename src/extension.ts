@@ -1,8 +1,12 @@
 import * as vscode from 'vscode';
 import { readConfig } from './config/configReader';
 import { CONFIG_SECTION } from './config/schema';
+import { WrapWithWidgetProvider, WRAPPY_CODE_ACTION_METADATA } from './wrap/wrapAction';
 
 const OUTPUT_CHANNEL_NAME = 'Wrappy';
+
+/** Code action provider'ın register edileceği diller. */
+const SUPPORTED_LANGUAGES: vscode.DocumentSelector = [{ language: 'dart', scheme: 'file' }];
 
 let outputChannel: vscode.OutputChannel | undefined;
 
@@ -40,6 +44,11 @@ export function activate(context: vscode.ExtensionContext): void {
       channel.appendLine('[wrappy] hello command invoked');
       void vscode.window.showInformationMessage('Hello from Wrappy 👋');
     }),
+    vscode.languages.registerCodeActionsProvider(
+      SUPPORTED_LANGUAGES,
+      new WrapWithWidgetProvider(),
+      WRAPPY_CODE_ACTION_METADATA,
+    ),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration(CONFIG_SECTION)) {
         channel.appendLine('[wrappy] config değişti, yeniden yükleniyor');
