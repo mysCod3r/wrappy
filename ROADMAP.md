@@ -3,12 +3,12 @@
 Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
 
 ## 📍 Durum
-- Aktif faz: **Phase 3 — CodeActionProvider iskeleti (TAMAM)**
-- Aktif görev: — (Phase 3 bitti, Phase 4 onayı bekleniyor)
-- Son tamamlanan: **Phase 3** (Dart diline register, statik aksiyon, typecheck/lint/compile temiz)
-- Sıradaki: **Phase 4 — Widget tespiti (heuristik)**
+- Aktif faz: **Phase 4 — Widget tespiti (heuristik) (TAMAM)**
+- Aktif görev: — (Phase 4 bitti, Phase 5 onayı bekleniyor)
+- Son tamamlanan: **Phase 4** (HeuristicWidgetSpanFinder + 15 unit test yeşil)
+- Sıradaki: **Phase 5 — Wrap dönüşümü** (templateBuilder zaten var → wrapCommand ile span replace + edit)
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
-- Son güncelleme: 2026-06-13
+- Son güncelleme: 2026-06-14
 
 ## Karar Günlüğü
 - [2026-06-13] **Widget tespiti: Heuristik (A)** — saf TS bracket-matching seçildi; dış bağımlılık yok, hızlı, ~%95 vaka. `WidgetSpanFinder` arayüzü ardına soyutlanacak ki ileride Dart analyzer (B) eklenebilsin.
@@ -77,8 +77,8 @@ test/
 ### Phase 4 — Widget tespiti (heuristik)
 **Amaç:** İmleçteki widget aralığını bul.
 **Kabul:** Span unit testleri yeşil.
-- [ ] 4.1 detection/widgetSpanFinder.ts arayüz + HeuristicWidgetSpanFinder
-- [ ] 4.2 Kenar durum unit testleri (nested, named args, trailing comma, string, generic)
+- [x] 4.1 detection/widgetSpanFinder.ts — WidgetSpanFinder arayüzü + HeuristicWidgetSpanFinder (tek geçiş tarama, string/yorum/interpolation/generic/named-ctor atlama, en içteki span seçimi)
+- [x] 4.2 Test altyapısı (tsx + node:test, `npm run test:unit`) + 15 kenar durum unit testi (nested, named args, trailing comma, string-içi paren, interpolation, generic, named ctor, multiline, lowercase fn elenir, _Private, const)
 
 ### Phase 5 — Wrap dönüşümü
 **Amaç:** Template uygula + span değiştir.
