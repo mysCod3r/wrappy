@@ -3,10 +3,10 @@
 Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
 
 ## 📍 Durum
-- Aktif faz: **Phase 8 — Builder alanı + tabstop (TAMAM)**
-- Aktif görev: — (Phase 8 bitti, Phase 9 onayı bekleniyor)
-- Son tamamlanan: **Phase 8** (insertSnippet + escape + tabstop; builder zaten Phase 2'de destekliydi; 28 unit test)
-- Sıradaki: **Phase 9 — Kenar durumlar & integration test suite**
+- Aktif faz: **Phase 9 — Kenar durumlar & integration test (TAMAM)**
+- Aktif görev: — (Phase 9 bitti, Phase 10 onayı bekleniyor)
+- Son tamamlanan: **Phase 9** (5 integration testi + 28 unit testi yeşil; @vscode/test-electron)
+- Sıradaki: **Phase 10 — Polish** (README, ikon, LICENSE, vsce package)
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
 - Son güncelleme: 2026-06-14
 
@@ -110,8 +110,8 @@ test/
 ### Phase 9 — Kenar durumlar & test suite
 **Amaç:** Integration testleri + fixture'lar.
 **Kabul:** Unit + integration yeşil.
-- [ ] 9.1 test/integration (@vscode/test-electron) + fixtures/*.dart
-- [ ] 9.2 widget bulunamadı / boş config / çoklu eşleşme zarif ele alma
+- [x] 9.1 test/integration/extension.test.ts (@vscode/test-electron, .vscode-test.mjs, compile-tests/pretest) — 5 test yeşil
+- [x] 9.2 kenar durumlar test edildi: wrap komutu sarmalar, config'ten aksiyon sunulur, widget yok → aksiyon yok, boş config → aksiyon yok, bozuk entry atlanır (çökme yok)
 
 ### Phase 10 — Polish
 **Amaç:** README, ikon, packaging.
