@@ -5,7 +5,8 @@ import { buildLabel, buildTemplate } from '../config/templateBuilder';
 export const ADD_WRAPPER_COMMAND_ID = 'wrappy.addWrapper';
 export const MANAGE_WRAPPERS_COMMAND_ID = 'wrappy.manageWrappers';
 
-const IDENTIFIER_RE = /^[A-Za-z_$][\w$]*$/;
+/** Widget adı: tek tanımlayıcı ya da named constructor (örn. `MxButton`, `MxButton.icon`). */
+const WIDGET_NAME_RE = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?$/;
 
 /** Bir sarmalayıcının hangi settings kapsamında (scope) yaşadığı. */
 interface ScopedEntry {
@@ -57,11 +58,13 @@ async function pickScope(): Promise<vscode.ConfigurationTarget | undefined> {
 export async function addWrapperCommand(): Promise<void> {
   const widget = await vscode.window.showInputBox({
     title: 'Wrappy: Yeni sarmalayıcı — Widget adı',
-    prompt: 'Sarmalayıcı widget adı',
-    placeHolder: 'örn. MxButton',
+    prompt: 'Sarmalayıcı widget adı (named constructor olabilir)',
+    placeHolder: 'örn. MxButton veya MxButton.icon',
     ignoreFocusOut: true,
     validateInput: (v) =>
-      IDENTIFIER_RE.test(v.trim()) ? undefined : 'Geçerli bir Dart tanımlayıcı girin (örn. MxButton)',
+      WIDGET_NAME_RE.test(v.trim())
+        ? undefined
+        : 'Geçerli bir widget adı girin (örn. MxButton veya MxButton.icon)',
   });
   if (!widget) {
     return;

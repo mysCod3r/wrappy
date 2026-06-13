@@ -1,8 +1,15 @@
 {
   "wrappy.titlePrefix": "Wrappy: Wrap with ",
   "wrappy.wrappers": [
-    { "widget": "MxButton", "field": "child", "snippetSuffix": "onTap: $1" },
-    { "widget": "MxCard", "field": "child" },
+    {
+      "widget": "MxButton",
+      "field": "child",
+      "snippetSuffix": "onTap: $1"
+    },
+    {
+      "widget": "MxCard",
+      "field": "child"
+    },
     {
       "widget": "MxLayout",
       "field": "builder",

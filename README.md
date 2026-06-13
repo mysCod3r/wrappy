@@ -81,7 +81,10 @@ code --install-extension wrappy-0.0.1.vsix
       "builderSignature": "(context)"
     },
 
-    // 4) Ham template (tam kontrol) — $WIDGET$ placeholder'ı zorunlu
+    // 4) Named constructor — widget adında nokta kullan
+    { "widget": "MxButton.icon", "field": "child", "snippetSuffix": "onTap: $1" },
+
+    // 5) Ham template (tam kontrol) — $WIDGET$ placeholder'ı zorunlu
     {
       "widget": "MxPadding",
       "template": "MxPadding(padding: const EdgeInsets.all($1), child: $WIDGET$,)"
@@ -89,6 +92,9 @@ code --install-extension wrappy-0.0.1.vsix
   ]
 }
 ```
+
+> **Named constructor** için `widget` alanına nokta yaz: `"widget": "MxButton.icon"` →
+> `MxButton.icon(child: <widget>)`. `Add Wrapper` sihirbazı da bu biçimi kabul eder.
 
 ### Sarmalayıcı alanları
 

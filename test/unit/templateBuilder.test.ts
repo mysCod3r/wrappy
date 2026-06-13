@@ -16,6 +16,17 @@ test('buildTemplate — özel field', () => {
   assert.equal(buildTemplate({ widget: 'Scaffold', field: 'body' }), 'Scaffold(body: $WIDGET$,)');
 });
 
+test('buildTemplate — named constructor (MxButton.icon)', () => {
+  assert.equal(
+    buildTemplate({ widget: 'MxButton.icon', field: 'child', snippetSuffix: 'onTap: $1' }),
+    'MxButton.icon(child: $WIDGET$, onTap: $1,)',
+  );
+});
+
+test('buildLabel — named constructor adını korur', () => {
+  assert.equal(buildLabel({ widget: 'MxButton.filled' }), 'MxButton.filled');
+});
+
 test('buildTemplate — builder alanı varsayılan imza', () => {
   assert.equal(
     buildTemplate({ widget: 'MxLayout', field: 'builder', fieldType: 'builder' }),

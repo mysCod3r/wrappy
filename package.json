@@ -79,7 +79,7 @@
             "properties": {
               "widget": {
                 "type": "string",
-                "description": "Sarmalayıcı widget adı, örn. \"MxButton\". 'template' verilmediyse zorunlu."
+                "description": "Sarmalayıcı widget adı, örn. \"MxButton\". Named constructor için nokta kullanın: \"MxButton.icon\". 'template' verilmediyse zorunlu."
               },
               "field": {
                 "type": "string",
