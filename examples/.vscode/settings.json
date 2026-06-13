@@ -1,0 +1,12 @@
+{
+  "wrappy.titlePrefix": "Wrappy: Wrap with ",
+  "wrappy.wrappers": [
+    { "widget": "MxButton", "field": "child" },
+    { "widget": "MxCard", "field": "child" },
+    { "widget": "MxListTile", "field": "title" },
+    {
+      "widget": "MxPadding",
+      "template": "MxPadding(padding: const EdgeInsets.all(16.0), child: $WIDGET$,)"
+    }
+  ]
+}
