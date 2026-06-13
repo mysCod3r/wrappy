@@ -19,7 +19,7 @@
     {
       "widget": "MxPadding",
       "label": "MxPadding.md",
-      "template": "MxPadding.${1:md}(child: $WIDGET$)"
+      "template": "MxPadding.${1:md}(\n  child: $WIDGET$,\n)"
     }
   ]
 }

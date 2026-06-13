@@ -8,18 +8,21 @@ import {
   hasTabstops,
 } from '../../src/config/templateBuilder';
 
-test('buildTemplate — basit widget alanı (varsayılan child)', () => {
-  assert.equal(buildTemplate({ widget: 'Center' }), 'Center(child: $WIDGET$,)');
+test('buildTemplate — basit widget alanı (varsayılan child), çok satırlı', () => {
+  assert.equal(buildTemplate({ widget: 'Center' }), 'Center(\n  child: $WIDGET$,\n)');
 });
 
 test('buildTemplate — özel field', () => {
-  assert.equal(buildTemplate({ widget: 'Scaffold', field: 'body' }), 'Scaffold(body: $WIDGET$,)');
+  assert.equal(
+    buildTemplate({ widget: 'Scaffold', field: 'body' }),
+    'Scaffold(\n  body: $WIDGET$,\n)',
+  );
 });
 
-test('buildTemplate — named constructor (MxButton.icon)', () => {
+test('buildTemplate — named constructor (MxButton.icon) + suffix', () => {
   assert.equal(
     buildTemplate({ widget: 'MxButton.icon', field: 'child', snippetSuffix: 'onTap: $1' }),
-    'MxButton.icon(child: $WIDGET$, onTap: $1,)',
+    'MxButton.icon(\n  child: $WIDGET$,\n  onTap: $1,\n)',
   );
 });
 
@@ -30,7 +33,7 @@ test('buildLabel — named constructor adını korur', () => {
 test('buildTemplate — builder alanı varsayılan imza', () => {
   assert.equal(
     buildTemplate({ widget: 'MxLayout', field: 'builder', fieldType: 'builder' }),
-    'MxLayout(builder: (context) => $WIDGET$,)',
+    'MxLayout(\n  builder: (context) => $WIDGET$,\n)',
   );
 });
 
@@ -42,14 +45,14 @@ test('buildTemplate — builder özel imza', () => {
       fieldType: 'builder',
       builderSignature: '(context, constraints)',
     }),
-    'LayoutBuilder(builder: (context, constraints) => $WIDGET$,)',
+    'LayoutBuilder(\n  builder: (context, constraints) => $WIDGET$,\n)',
   );
 });
 
-test('buildTemplate — snippetSuffix ek argüman olarak eklenir', () => {
+test('buildTemplate — snippetSuffix ayrı satıra eklenir', () => {
   assert.equal(
     buildTemplate({ widget: 'MxButton', field: 'child', snippetSuffix: 'onTap: $1' }),
-    'MxButton(child: $WIDGET$, onTap: $1,)',
+    'MxButton(\n  child: $WIDGET$,\n  onTap: $1,\n)',
   );
 });
 

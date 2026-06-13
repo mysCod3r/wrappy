@@ -102,11 +102,16 @@ Bir named-constructor varyantını (örn. `md`/`lg`/`sm`) **ön-seçili, düzenl
 yapmak için ham template'te `${1:varsayılan}` kullan:
 
 ```jsonc
-{ "widget": "MxPadding", "template": "MxPadding.${1:md}(child: $WIDGET$,)" }
+{ "widget": "MxPadding", "template": "MxPadding.${1:md}(\n  child: $WIDGET$,\n)" }
 ```
 
 Sarmaladığında `md` seçili gelir: **Tab/Esc** ile `md` olarak bırak, ya da yazıp değiştir
 (`lg`, `sm` …). Aynı yöntem her alan için geçerli — `$1`, `${1:default}`, `$0` (final cursor).
+
+> **Çok satırlı çıktı:** Yapılandırılmış (structured) wrapper'lar otomatik olarak çok satırlı
+> üretilir. **Ham `template`** kullanıyorsan ve tabstop içeriyorsa, format atlandığından çok
+> satırlı görünüm için template'e kendin `\n` koy (yukarıdaki gibi). `insertSnippet` satırları
+> imlecin girintisine göre hizalar.
 
 ### Sarmalayıcı alanları
 

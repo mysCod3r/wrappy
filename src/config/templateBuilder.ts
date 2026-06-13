@@ -49,8 +49,11 @@ export function buildTemplate(raw: RawWrapperConfig): string | undefined {
     args.push(suffix);
   }
 
-  // Trailing comma bilinçli: dart format'ın widget'ı çok satıra açması için.
-  return `${widget}(${args.join(', ')},)`;
+  // Çok-satırlı üretilir: `insertSnippet` her satırı imlecin girintisine göre
+  // indent'ler, böylece tabstop'lu (format'ın atlandığı) sarmalamalarda bile
+  // çıktı düzgün açılır. Format çalışırsa (tabstop yoksa) zaten idempotenttir.
+  const body = args.map((arg) => `  ${arg},`).join('\n');
+  return `${widget}(\n${body}\n)`;
 }
 
 /**
