@@ -3,10 +3,10 @@
 Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
 
 ## 📍 Durum
-- Aktif faz: **Phase 4 — Widget tespiti (heuristik) (TAMAM)**
-- Aktif görev: — (Phase 4 bitti, Phase 5 onayı bekleniyor)
-- Son tamamlanan: **Phase 4** (HeuristicWidgetSpanFinder + 15 unit test yeşil)
-- Sıradaki: **Phase 5 — Wrap dönüşümü** (templateBuilder zaten var → wrapCommand ile span replace + edit)
+- Aktif faz: **Phase 5 — Wrap dönüşümü (TAMAM)** — Phase 7 (dinamik üretim + titlePrefix) buraya katıldı
+- Aktif görev: — (Phase 5 bitti, Phase 6 onayı bekleniyor)
+- Son tamamlanan: **Phase 5** (uçtan uca wrap çalışıyor; 27 unit test yeşil)
+- Sıradaki: **Phase 6 — Indent + format** (trailing comma + Format Document)
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
 - Son güncelleme: 2026-06-14
 
@@ -24,6 +24,7 @@ Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extensio
 - [2026-06-13] **Aksiyon başlığı:** Özelleştirilebilir önek `wrappy.titlePrefix` (varsayılan `"Wrap with "`).
 - [2026-06-13] **Editör/Log:** Birincil VS Code, OpenVSX uyumlu. Output channel debug log. Telemetri YOK.
 - [2026-06-13] **Min VS Code:** `^1.85.0`.
+- [2026-06-14] **Phase 7 → Phase 5 birleştirme:** Wrap dönüşümünü uçtan uca test edebilmek için provider'ın config'ten dinamik aksiyon üretmesi ve titlePrefix uygulaması Phase 5'te yapıldı. Phase 7 ayrı bir adım olarak kalmadı (kapsam aynı, yalnızca daha erken). Builder alanı + tabstop hâlâ Phase 8'de.
 - [2026-06-13] **Sıralama düzeltmesi:** `templateBuilder.ts` (plan: Phase 5/8) Phase 2'ye çekildi, çünkü `configReader` her geçerli entry'yi normalize ederken `$WIDGET$` template'ine indirgemek zorunda. Template **üretimi** artık config katmanında; Phase 5/8 template'i **uygulama** (span replace, insertSnippet, format) işine odaklanacak. Kapsam değişmedi, yalnızca yer değişti.
 
 ## Mimari (hedef)
@@ -83,18 +84,20 @@ test/
 ### Phase 5 — Wrap dönüşümü
 **Amaç:** Template uygula + span değiştir.
 **Kabul:** Tek sarmalayıcıyla gerçek kod değişiyor.
-- [ ] 5.1 config/templateBuilder.ts ($WIDGET$ replace)
-- [ ] 5.2 wrap/wrapCommand.ts edit uygulaması (snippet'siz)
+- [x] 5.1 templateBuilder.applyTemplate ($WIDGET$ replace) + 12 templateBuilder unit testi
+- [x] 5.2 wrap/wrapCommand.ts — `wrappy.wrap` komutu (span→applyTemplate→WorkspaceEdit, snippet'siz)
+- [x] 5.3 wrapAction provider config'ten dinamik aksiyon üretir (titlePrefix + her wrapper) + extension'da komut register + finder enjekte
+- [x] 5.4 Örnek `.vscode/settings.json` (Center/Expanded/Padding) + examples/sample.dart + .vscodeignore examples/
 
 ### Phase 6 — Indent + format
 **Amaç:** Trailing comma + Format Document.
 **Kabul:** Sarmalama sonrası düzgün girinti.
 - [ ] 6.1 util/indentation.ts + formatDocument tetikleme
 
-### Phase 7 — Dinamik aksiyon üretimi
+### Phase 7 — Dinamik aksiyon üretimi → **Phase 5'e KATILDI**
 **Amaç:** Config'teki tüm sarmalayıcılar menüde.
 **Kabul:** Config'e widget eklenince menüde otomatik görünüyor.
-- [ ] 7.1 wrapAction.ts config'ten dinamik aksiyon + titlePrefix
+- [x] 7.1 wrapAction.ts config'ten dinamik aksiyon + titlePrefix (Phase 5.3'te yapıldı — provider zaten config'ten okuyup üretiyor)
 
 ### Phase 8 — Builder alanı + tabstop
 **Amaç:** builder fieldType + insertSnippet tabstop.

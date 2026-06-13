@@ -1,4 +1,7 @@
 import * as vscode from 'vscode';
+import { readConfig } from '../config/configReader';
+import { WidgetSpanFinder } from '../detection/widgetSpanFinder';
+import { WrapRequest, WRAP_COMMAND_ID } from './wrapCommand';
 
 /** Wrappy aksiyonlarının ait olduğu code action türü (Refactor altında bir alt grup). */
 export const WRAP_ACTION_KIND = vscode.CodeActionKind.RefactorRewrite.append('wrappy');
@@ -12,19 +15,41 @@ export const WRAPPY_CODE_ACTION_METADATA: vscode.CodeActionProviderMetadata = {
  * İmleçteki Flutter widget'ını config'te tanımlı sarmalayıcılarla sarmalamak için
  * code action (quick-fix) üreten provider.
  *
- * Phase 3: yalnızca statik bir test aksiyonu döner (henüz dönüşüm/komut yok).
- * Sonraki fazlarda config'ten dinamik aksiyon üretimine ve gerçek wrap komutuna
- * genişletilecek.
+ * İmleç bir widget ifadesinin üzerindeyse, config'teki her sarmalayıcı için bir
+ * aksiyon döner; aksiyon seçilince `wrappy.wrap` komutu çalışır.
  */
 export class WrapWithWidgetProvider implements vscode.CodeActionProvider {
+  constructor(private readonly finder: WidgetSpanFinder) {}
+
   public provideCodeActions(
-    _document: vscode.TextDocument,
-    _range: vscode.Range | vscode.Selection,
+    document: vscode.TextDocument,
+    range: vscode.Range | vscode.Selection,
     _context: vscode.CodeActionContext,
     _token: vscode.CancellationToken,
   ): vscode.CodeAction[] {
-    const action = new vscode.CodeAction('Wrap with MxTest', WRAP_ACTION_KIND);
-    // Phase 3 iskeleti: henüz edit/command bağlı değil; sadece menüde görünür.
-    return [action];
+    const offset = document.offsetAt(range.start);
+    const span = this.finder.find(document.getText(), offset);
+    if (!span) {
+      return [];
+    }
+
+    const config = readConfig(document.uri);
+    return config.wrappers.map((wrapper) => {
+      const action = new vscode.CodeAction(
+        `${config.titlePrefix}${wrapper.label}`,
+        WRAP_ACTION_KIND,
+      );
+      const request: WrapRequest = {
+        spanStart: span.start,
+        spanEnd: span.end,
+        template: wrapper.template,
+      };
+      action.command = {
+        command: WRAP_COMMAND_ID,
+        title: action.title,
+        arguments: [request],
+      };
+      return action;
+    });
   }
 }

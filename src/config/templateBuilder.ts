@@ -54,6 +54,14 @@ export function buildTemplate(raw: RawWrapperConfig): string | undefined {
 }
 
 /**
+ * Template içindeki tüm `$WIDGET$` placeholder'larını mevcut widget metniyle
+ * değiştirir. (Regex değil, düz string değişimi — `$` özel karakter sorunları olmaz.)
+ */
+export function applyTemplate(template: string, widgetText: string): string {
+  return template.split(WIDGET_PLACEHOLDER).join(widgetText);
+}
+
+/**
  * Menüde gösterilecek etiketi üretir.
  * `label` verilmişse o; yoksa `widget` adı; ham template ise template'in başı.
  */

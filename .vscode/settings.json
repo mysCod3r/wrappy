@@ -1,0 +1,11 @@
+{
+  "wrappy.titlePrefix": "Wrap with ",
+  "wrappy.wrappers": [
+    { "widget": "Center", "field": "child" },
+    { "widget": "Expanded", "field": "child" },
+    {
+      "widget": "Padding",
+      "template": "Padding(padding: const EdgeInsets.all(8.0), child: $WIDGET$,)"
+    }
+  ]
+}

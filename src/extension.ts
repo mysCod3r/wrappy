@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
 import { readConfig } from './config/configReader';
 import { CONFIG_SECTION } from './config/schema';
+import { HeuristicWidgetSpanFinder } from './detection/widgetSpanFinder';
 import { WrapWithWidgetProvider, WRAPPY_CODE_ACTION_METADATA } from './wrap/wrapAction';
+import { wrapCommand, WRAP_COMMAND_ID } from './wrap/wrapCommand';
 
 const OUTPUT_CHANNEL_NAME = 'Wrappy';
 
@@ -44,9 +46,10 @@ export function activate(context: vscode.ExtensionContext): void {
       channel.appendLine('[wrappy] hello command invoked');
       void vscode.window.showInformationMessage('Hello from Wrappy 👋');
     }),
+    vscode.commands.registerCommand(WRAP_COMMAND_ID, (request) => wrapCommand(request)),
     vscode.languages.registerCodeActionsProvider(
       SUPPORTED_LANGUAGES,
-      new WrapWithWidgetProvider(),
+      new WrapWithWidgetProvider(new HeuristicWidgetSpanFinder()),
       WRAPPY_CODE_ACTION_METADATA,
     ),
     vscode.workspace.onDidChangeConfiguration((event) => {

@@ -12,4 +12,5 @@ tsconfig.json
 **/*.map
 **/*.ts
 .github/**
+examples/**
 ROADMAP.md
