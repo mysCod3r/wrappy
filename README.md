@@ -96,6 +96,18 @@ code --install-extension wrappy-0.0.1.vsix
 > **Named constructor** için `widget` alanına nokta yaz: `"widget": "MxButton.icon"` →
 > `MxButton.icon(child: <widget>)`. `Add Wrapper` sihirbazı da bu biçimi kabul eder.
 
+### Düzenlenebilir varyant (placeholder)
+
+Bir named-constructor varyantını (örn. `md`/`lg`/`sm`) **ön-seçili, düzenlenebilir** bir tabstop
+yapmak için ham template'te `${1:varsayılan}` kullan:
+
+```jsonc
+{ "widget": "MxPadding", "template": "MxPadding.${1:md}(child: $WIDGET$,)" }
+```
+
+Sarmaladığında `md` seçili gelir: **Tab/Esc** ile `md` olarak bırak, ya da yazıp değiştir
+(`lg`, `sm` …). Aynı yöntem her alan için geçerli — `$1`, `${1:default}`, `$0` (final cursor).
+
 ### Sarmalayıcı alanları
 
 | Alan | Zorunlu | Varsayılan | Açıklama |

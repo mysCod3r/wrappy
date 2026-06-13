@@ -18,7 +18,8 @@
     },
     {
       "widget": "MxPadding",
-      "template": "MxPadding(padding: const EdgeInsets.all($1), child: $WIDGET$,)"
+      "label": "MxPadding.md",
+      "template": "MxPadding.${1:md}(child: $WIDGET$)"
     }
   ]
 }

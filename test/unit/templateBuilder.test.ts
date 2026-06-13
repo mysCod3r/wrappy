@@ -91,6 +91,12 @@ test('buildSnippet — widget metnindeki $ tabstop sanılmaz (kaçışlanır)', 
   assert.equal(buildSnippet('A(child: $WIDGET$,)', "Text('\${v}')"), "A(child: Text('\\\${v\\}'),)");
 });
 
+test('buildSnippet — named ctor varyantı placeholder olarak korunur (${1:md})', () => {
+  const out = buildSnippet('MxPadding.${1:md}(child: $WIDGET$,)', "Text('x')");
+  assert.equal(out, "MxPadding.${1:md}(child: Text('x'),)");
+  assert.equal(hasTabstops(out), true); // placeholder var → auto-format atlanır
+});
+
 test('hasTabstops — template tabstopları algılar, kaçışlananları saymaz', () => {
   assert.equal(hasTabstops('MxButton(child: x, onTap: $1,)'), true);
   assert.equal(hasTabstops('MxLayout(builder: (context) => x,)'), false);
