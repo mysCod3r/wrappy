@@ -1,0 +1,58 @@
+{
+  "name": "wrappy",
+  "displayName": "Wrappy — Wrap with Widget",
+  "description": "Customizable \"Wrap with widget\" code actions for Flutter/Dart, powered by your own design system widgets.",
+  "version": "0.0.1",
+  "publisher": "wrappy",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "flutter",
+    "dart",
+    "wrap",
+    "widget",
+    "refactor"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:dart"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "wrappy.hello",
+        "title": "Hello",
+        "category": "Wrappy"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "node esbuild.js --production",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/node": "20.x",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vscode/test-cli": "^0.0.10",
+    "@vscode/test-electron": "^2.4.1",
+    "esbuild": "^0.21.5",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4"
+  }
+}
