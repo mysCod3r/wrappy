@@ -9,15 +9,17 @@ class SampleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text('Merhaba'),
-        Icon(Icons.star),
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Text('İç içe widget'),
-        ),
-      ],
+    return MxPadding.md(
+      child: Column(
+        children: [
+          Text('Merhaba'),
+          Icon(Icons.star),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Text('İç içe widget'),
+          ),
+        ],
+      ),
     );
   }
 }

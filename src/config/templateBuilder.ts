@@ -75,6 +75,47 @@ export function buildSnippet(template: string, widgetText: string): string {
 }
 
 /**
+ * Sarmalanan widget metnini, bir seviye daha içeri girecek şekilde yeniden
+ * girintiler (continuation satırlarını base girintiye göre göreceli yapar).
+ *
+ * Neden gerekli: `editor.insertSnippet` eklenen her yeni satıra imlecin base
+ * girintisini ekler. Çok satırlı bir widget zaten mutlak girintiye sahip olduğu
+ * için bu çift girintiye yol açar. Bu fonksiyon continuation satırlarından base
+ * girintiyi söküp yerine bir seviye (`unit`) koyar; insertSnippet base'i tekrar
+ * ekleyince sonuç doğru olur. İlk satır (inline yerleştiği için) değişmez.
+ *
+ * Saf TypeScript — testlerden çağrılabilir.
+ *
+ * @param baseIndent Widget'ın bulunduğu satırın baştaki boşluğu.
+ * @param unit Bir girinti seviyesi (örn. iki boşluk).
+ */
+export function reindentForNesting(
+  widgetText: string,
+  baseIndent: string,
+  unit: string,
+): string {
+  const lines = widgetText.split('\n');
+  if (lines.length <= 1) {
+    return widgetText;
+  }
+  return lines
+    .map((line, index) => {
+      if (index === 0) {
+        return line;
+      }
+      if (line.trim() === '') {
+        return '';
+      }
+      const leadingLen = line.length - line.trimStart().length;
+      const leading = line.slice(0, leadingLen);
+      const rest = line.slice(leadingLen);
+      const dedented = leading.startsWith(baseIndent) ? leading.slice(baseIndent.length) : '';
+      return unit + dedented + rest;
+    })
+    .join('\n');
+}
+
+/**
  * Snippet metninde (kaçışlanmamış) bir tabstop / placeholder var mı?
  * (`$1`, `$0`, `${1:...}` ...). Kaçışlanmış `\$` sayılmaz.
  */

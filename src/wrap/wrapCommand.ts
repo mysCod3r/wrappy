@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { buildSnippet, hasTabstops } from '../config/templateBuilder';
+import { buildSnippet, hasTabstops, reindentForNesting } from '../config/templateBuilder';
 
 /** `wrappy.wrap` komutunun adı. */
 export const WRAP_COMMAND_ID = 'wrappy.wrap';
@@ -36,12 +36,16 @@ export async function wrapCommand(request: WrapRequest): Promise<void> {
   }
 
   const document = editor.document;
-  const range = new vscode.Range(
-    document.positionAt(request.spanStart),
-    document.positionAt(request.spanEnd),
-  );
+  const startPosition = document.positionAt(request.spanStart);
+  const range = new vscode.Range(startPosition, document.positionAt(request.spanEnd));
 
-  const widgetText = document.getText(range);
+  // insertSnippet eklenen satırlara bu satırın girintisini ekler; çok satırlı
+  // widget'ı buna göre göreceli hale getirip çift girintiyi önle.
+  const lineText = document.lineAt(startPosition.line).text;
+  const baseIndent = lineText.slice(0, lineText.length - lineText.trimStart().length);
+  const unit = indentUnit(editor.options);
+
+  const widgetText = reindentForNesting(document.getText(range), baseIndent, unit);
   const snippetValue = buildSnippet(request.template, widgetText);
 
   const inserted = await editor.insertSnippet(new vscode.SnippetString(snippetValue), range);
@@ -49,6 +53,15 @@ export async function wrapCommand(request: WrapRequest): Promise<void> {
   if (inserted && request.format && !hasTabstops(snippetValue)) {
     await formatDocument();
   }
+}
+
+/** Editör ayarlarından bir girinti seviyesini (boşluk ya da tab) üretir. */
+function indentUnit(options: vscode.TextEditorOptions): string {
+  if (options.insertSpaces === false) {
+    return '\t';
+  }
+  const tabSize = typeof options.tabSize === 'number' ? options.tabSize : 2;
+  return ' '.repeat(tabSize);
 }
 
 /**

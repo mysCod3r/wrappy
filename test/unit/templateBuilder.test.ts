@@ -6,6 +6,7 @@ import {
   buildTemplate,
   escapeSnippet,
   hasTabstops,
+  reindentForNesting,
 } from '../../src/config/templateBuilder';
 
 test('buildTemplate — basit widget alanı (varsayılan child), çok satırlı', () => {
@@ -98,6 +99,24 @@ test('buildSnippet — named ctor varyantı placeholder olarak korunur (${1:md})
   const out = buildSnippet('MxPadding.${1:md}(child: $WIDGET$,)', "Text('x')");
   assert.equal(out, "MxPadding.${1:md}(child: Text('x'),)");
   assert.equal(hasTabstops(out), true); // placeholder var → auto-format atlanır
+});
+
+test('reindentForNesting — tek satırlı widget değişmez', () => {
+  assert.equal(reindentForNesting("Text('x')", '    ', '  '), "Text('x')");
+});
+
+test('reindentForNesting — continuation satırları base sökülüp bir seviye eklenir', () => {
+  // base indent 4 boşluk, unit 2 boşluk; widget bir Column (child satırı base+2'de)
+  const widget = ['Column(', '      children: [],', '    )'].join('\n');
+  const out = reindentForNesting(widget, '    ', '  ');
+  // children: 6 - 4 + 2 = 4 ; kapanış )' : 4 - 4 + 2 = 2
+  assert.equal(out, ['Column(', '    children: [],', '  )'].join('\n'));
+});
+
+test('reindentForNesting — boş satır boş kalır', () => {
+  const widget = ['A(', '', '    b: 1,', '  )'].join('\n');
+  const out = reindentForNesting(widget, '  ', '  ');
+  assert.equal(out, ['A(', '', '    b: 1,', '  )'].join('\n'));
 });
 
 test('hasTabstops — template tabstopları algılar, kaçışlananları saymaz', () => {
