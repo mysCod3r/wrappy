@@ -3,10 +3,10 @@
 Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
 
 ## 📍 Durum
-- Aktif faz: **Phase 9 — Kenar durumlar & integration test (TAMAM)**
-- Aktif görev: — (Phase 9 bitti, Phase 10 onayı bekleniyor)
-- Son tamamlanan: **Phase 9** (5 integration testi + 28 unit testi yeşil; @vscode/test-electron)
-- Sıradaki: **Phase 10 — Polish** (README, ikon, LICENSE, vsce package)
+- Aktif faz: **Phase 10 — Polish (TAMAM)** → 🎉 **v1 TAMAMLANDI**
+- Aktif görev: — (v1 bitti; sıradaki opsiyonel Phase 11/v2; main'e PR onayı bekleniyor)
+- Son tamamlanan: **Phase 10** (ikon, README, metadata, .vsix paketlendi — 14 KB)
+- Sıradaki: **Phase 11 (ops.)** — Unwrap / structured settings UI / multi-cursor
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
 - Son güncelleme: 2026-06-14
 
@@ -116,8 +116,8 @@ test/
 ### Phase 10 — Polish
 **Amaç:** README, ikon, packaging.
 **Kabul:** `.vsix` üretiliyor, temiz kurulumda çalışıyor.
-- [ ] 10.1 README (kurulum, config örnekleri, akış)
-- [ ] 10.2 ikon + LICENSE + `vsce package`
+- [x] 10.1 README (kurulum, config örnekleri, sarmalayıcı+ayar tabloları, akış, sınırlamalar)
+- [x] 10.2 ikon (media/icon.png 128×128, SVG kaynağı), package.json metadata (icon/repository/bugs/homepage), @vscode/vsce devDep, `npm run vsix` → wrappy-0.0.1.vsix (14 KB, temiz içerik)
 
 ### Phase 11 (opsiyonel) — v2
 - [ ] 11.1 Unwrap

@@ -5,6 +5,15 @@
   "version": "0.0.1",
   "publisher": "wrappy",
   "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mysCod3r/wrappy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mysCod3r/wrappy/issues"
+  },
+  "homepage": "https://github.com/mysCod3r/wrappy#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -102,7 +111,8 @@
     "test:unit": "node --import tsx --test test/unit/*.test.ts",
     "compile-tests": "tsc -p tsconfig.json",
     "pretest": "npm run compile-tests && npm run compile",
-    "test": "vscode-test"
+    "test": "vscode-test",
+    "vsix": "vsce package"
   },
   "devDependencies": {
     "@types/node": "20.x",
@@ -111,6 +121,7 @@
     "@typescript-eslint/parser": "^7.0.0",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^2.31.1",
     "esbuild": "^0.21.5",
     "eslint": "^8.57.0",
     "prettier": "^3.3.3",

@@ -13,4 +13,7 @@ tsconfig.json
 **/*.ts
 .github/**
 examples/**
+media/*.svg
+.vscode-test.mjs
+.vscode-test/**
 ROADMAP.md

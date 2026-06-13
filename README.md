@@ -1,21 +1,126 @@
-# Wrappy — Wrap with Widget
+<p align="center">
+  <img src="media/icon.png" width="96" height="96" alt="Wrappy" />
+</p>
 
-Flutter/Dart için **özelleştirilebilir "Wrap with widget"** VS Code extension'ı. Dart eklentisinin
-gömülü "Wrap with Column/Container/Center" quick-fix'lerinin aksine, Wrappy kendi tasarım
-sisteminizin widget'larıyla (`MxButton`, `MxLayout`, …) sarmalama yapmanızı sağlar.
+<h1 align="center">Wrappy — Wrap with Widget</h1>
 
-> 🚧 Geliştirme aşamasında. İlerleme için [ROADMAP.md](ROADMAP.md) dosyasına bakın.
+<p align="center">
+  Flutter/Dart için <b>özelleştirilebilir</b> "Wrap with widget" code action'ları.
+</p>
+
+---
+
+Dart/Flutter eklentisinin sunduğu **"Wrap with Column / Container / Center"** quick-fix'leri
+analysis server'a gömülüdür ve **genişletilemez**. Büyük projeler ise kendi tasarım sistemlerini
+kullanır (`MxButton`, `MxLayout`, `MxListTile` …). Wrappy, cmd+. (Quick Fix) menüsüne **kendi
+tanımladığın sarmalayıcıları** ekler:
+
+```dart
+// İmleç Text'in üzerinde → cmd+. → "Wrap with MxButton"
+Text('Merhaba')
+
+// Sonuç:
+MxButton(
+  child: Text('Merhaba'),
+  onTap: ▮,            // ← imleç buraya (tabstop)
+)
+```
+
+## Özellikler
+
+- 🧩 **Kendi widget'larınla sarmala** — config'te tanımladığın her widget cmd+. menüsünde.
+- 🎯 **Widget alanı _veya_ builder alanı** — `MxButton(child: …)` ya da `MxLayout(builder: (context) => …)`.
+- ⌨️ **Tabstop'lar** — `onTap: $1` gibi alanları sarmalamadan hemen sonra doldur (Tab ile gez).
+- 🧠 **Akıllı tespit** — imleçteki widget'ın sınırlarını AST'siz, hızlı bir sezgisel ile bulur
+  (string/yorum/generic/named-constructor farkındalığıyla); en içteki widget'ı seçer.
+- 🎨 **Otomatik format** — sarmalama sonrası "Format Document" tetiklenir, kod düzgün girintilenir.
+- 🛡️ **Dayanıklı** — bozuk config entry'leri sessizce atlanır, eklenti çökmez.
+
+## Kurulum
+
+> Henüz Marketplace'te değil. `.vsix` ile yerel kurulum:
+
+```bash
+npm install
+npm run vsix          # wrappy-0.0.1.vsix üretir
+code --install-extension wrappy-0.0.1.vsix
+```
+
+## Yapılandırma
+
+`settings.json` (global) veya `.vscode/settings.json` (workspace — global'i ezer) içine ekle:
+
+```jsonc
+{
+  "wrappy.titlePrefix": "Wrap with ",
+  "wrappy.wrappers": [
+    // 1) Basit widget alanı
+    { "widget": "Center", "field": "child" },
+
+    // 2) Tabstop'lu — sarmalamadan sonra onTap'a odaklanır
+    { "widget": "MxButton", "field": "child", "snippetSuffix": "onTap: $1" },
+
+    // 3) Builder alanı — özel imza
+    {
+      "widget": "MxLayout",
+      "field": "builder",
+      "fieldType": "builder",
+      "builderSignature": "(context)"
+    },
+
+    // 4) Ham template (tam kontrol) — $WIDGET$ placeholder'ı zorunlu
+    {
+      "widget": "MxPadding",
+      "template": "MxPadding(padding: const EdgeInsets.all($1), child: $WIDGET$,)"
+    }
+  ]
+}
+```
+
+### Sarmalayıcı alanları
+
+| Alan | Zorunlu | Varsayılan | Açıklama |
+|---|---|---|---|
+| `widget` | `template` yoksa ✓ | — | Sarmalayıcı widget adı, örn. `MxButton`. |
+| `field` | — | `child` | Mevcut widget'ın yerleşeceği alan, örn. `child`, `body`, `title`. |
+| `fieldType` | — | `widget` | `widget` veya `builder`. |
+| `builderSignature` | — | `(context)` | `fieldType: "builder"` için imza, örn. `(context, constraints)`. |
+| `snippetSuffix` | — | — | Hedef alandan sonra eklenecek argümanlar; tabstop içerebilir, örn. `onTap: $1`. |
+| `template` | — | — | Ham snippet template; verilirse diğer alanları geçersiz kılar. `$WIDGET$` içermeli. |
+| `label` | — | `widget` adı | Menüde gösterilecek etiket. |
+
+### Eklenti ayarları
+
+| Ayar | Varsayılan | Açıklama |
+|---|---|---|
+| `wrappy.titlePrefix` | `"Wrap with "` | Menü etiketlerinin başına eklenen önek. |
+| `wrappy.formatAfterWrap` | `true` | Sarmalama sonrası "Format Document" tetiklensin mi? (Tabstop'lu sarmalamalarda atlanır.) |
+
+## Nasıl çalışır?
+
+1. Bir `.dart` dosyasında bir widget'ın üzerine imleci koy.
+2. **cmd+.** (Quick Fix) / Windows-Linux'ta **Ctrl+.**.
+3. `wrappy.wrappers`'taki her sarmalayıcı `<titlePrefix><widget>` etiketiyle listede görünür.
+4. Birini seç → mevcut widget, sarmalayıcının ilgili alanına yerleşir; varsa tabstop'a odaklanılır.
 
 ## Geliştirme
 
 ```bash
 npm install
-npm run watch     # esbuild watch
-# VS Code'da F5 → Extension Development Host
+npm run watch          # esbuild watch
+# F5 → Extension Development Host (otomatik examples/ klasörünü açar)
+
+npm run test:unit      # saf mantık (span tespiti, template) — hızlı
+npm test               # integration (@vscode/test-electron)
 ```
 
-Extension Development Host'ta komut paletinden **`Wrappy: Hello`** komutunu çalıştırarak
-çalıştığını doğrulayabilirsiniz.
+Yol haritası ve kararlar için: [ROADMAP.md](ROADMAP.md).
+
+## Sınırlamalar (v1)
+
+- Widget tespiti **sezgiseldir** (AST değil); vakaların ~%95'ini karşılar. İmleci sarmak istediğin
+  widget'ın **adının** üzerine koymak en güvenilir sonucu verir.
+- v1 yalnızca **wrap** yapar. Unwrap, seçili aralık ve multi-cursor desteği yol haritasında (v2).
 
 ## Lisans
 
