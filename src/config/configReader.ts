@@ -10,6 +10,7 @@ import { buildLabel, buildTemplate } from './templateBuilder';
 import {
   CONFIG_KEYS,
   CONFIG_SECTION,
+  DEFAULT_FORMAT_AFTER_WRAP,
   DEFAULT_TITLE_PREFIX,
   RawWrapperConfig,
   WrapperDefinition,
@@ -88,6 +89,10 @@ export function readConfig(
   const config = vscode.workspace.getConfiguration(CONFIG_SECTION, scope ?? null);
 
   const titlePrefix = config.get<string>(CONFIG_KEYS.titlePrefix, DEFAULT_TITLE_PREFIX);
+  const formatAfterWrap = config.get<boolean>(
+    CONFIG_KEYS.formatAfterWrap,
+    DEFAULT_FORMAT_AFTER_WRAP,
+  );
   const rawWrappers = config.get<unknown>(CONFIG_KEYS.wrappers);
 
   const { wrappers, warnings } = validateWrappers(rawWrappers);
@@ -95,5 +100,5 @@ export function readConfig(
     warnings.forEach(onWarning);
   }
 
-  return { titlePrefix, wrappers };
+  return { titlePrefix, formatAfterWrap, wrappers };
 }

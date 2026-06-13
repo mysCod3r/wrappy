@@ -29,7 +29,8 @@ function logConfig(channel: vscode.OutputChannel): void {
     channel.appendLine(`[wrappy] config uyarısı: ${where}: ${warning.message}`);
   });
   channel.appendLine(
-    `[wrappy] config yüklendi: ${config.wrappers.length} sarmalayıcı, titlePrefix="${config.titlePrefix}"`,
+    `[wrappy] config yüklendi: ${config.wrappers.length} sarmalayıcı, ` +
+      `titlePrefix="${config.titlePrefix}", formatAfterWrap=${config.formatAfterWrap}`,
   );
   for (const wrapper of config.wrappers) {
     channel.appendLine(`  • ${wrapper.label} → ${wrapper.template}`);

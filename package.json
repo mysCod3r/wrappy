@@ -40,6 +40,11 @@
           "default": "Wrap with ",
           "markdownDescription": "Quick-fix menüsünde sarmalayıcı etiketlerinin başına eklenen önek (örn. `Wrap with MxButton`)."
         },
+        "wrappy.formatAfterWrap": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Sarmalama uygulandıktan sonra \"Format Document\" tetiklensin mi? (Dart formatter girintiyi ve trailing comma'yı düzenler.)"
+        },
         "wrappy.wrappers": {
           "type": "array",
           "default": [],

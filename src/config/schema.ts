@@ -15,10 +15,14 @@ export const CONFIG_SECTION = 'wrappy';
 export const CONFIG_KEYS = {
   wrappers: 'wrappers',
   titlePrefix: 'titlePrefix',
+  formatAfterWrap: 'formatAfterWrap',
 } as const;
 
 /** Aksiyon başlığı varsayılan öneki. */
 export const DEFAULT_TITLE_PREFIX = 'Wrap with ';
+
+/** Sarmalama sonrası "Format Document" tetikleme varsayılanı. */
+export const DEFAULT_FORMAT_AFTER_WRAP = true;
 
 /** Builder alanı varsayılan imzası. */
 export const DEFAULT_BUILDER_SIGNATURE = '(context)';
@@ -63,5 +67,6 @@ export interface WrapperDefinition {
 /** Çözümlenmiş, kullanıma hazır config. */
 export interface WrappyConfig {
   readonly titlePrefix: string;
+  readonly formatAfterWrap: boolean;
   readonly wrappers: readonly WrapperDefinition[];
 }

@@ -3,10 +3,10 @@
 Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
 
 ## 📍 Durum
-- Aktif faz: **Phase 5 — Wrap dönüşümü (TAMAM)** — Phase 7 (dinamik üretim + titlePrefix) buraya katıldı
-- Aktif görev: — (Phase 5 bitti, Phase 6 onayı bekleniyor)
-- Son tamamlanan: **Phase 5** (uçtan uca wrap çalışıyor; 27 unit test yeşil)
-- Sıradaki: **Phase 6 — Indent + format** (trailing comma + Format Document)
+- Aktif faz: **Phase 6 — Indent + format (TAMAM)**
+- Aktif görev: — (Phase 6 bitti, Phase 8 onayı bekleniyor; Phase 7 zaten Phase 5'e katılmıştı)
+- Son tamamlanan: **Phase 6** (sarmalama sonrası Format Document + wrappy.formatAfterWrap ayarı; F5 ile doğrulandı)
+- Sıradaki: **Phase 8 — Builder alanı + tabstop** (insertSnippet)
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
 - Son güncelleme: 2026-06-14
 
@@ -92,7 +92,9 @@ test/
 ### Phase 6 — Indent + format
 **Amaç:** Trailing comma + Format Document.
 **Kabul:** Sarmalama sonrası düzgün girinti.
-- [ ] 6.1 util/indentation.ts + formatDocument tetikleme
+- [x] 6.1 wrapCommand'da applyEdit sonrası `editor.action.formatDocument` tetikleme (formatter yoksa sessiz yutma)
+- [x] 6.2 `wrappy.formatAfterWrap` ayarı (schema + configReader + package.json + request.format bayrağı)
+- (not: ayrı util/indentation.ts'e gerek kalmadı — trailing comma template'lerde, girintiyi Dart formatter yapıyor)
 
 ### Phase 7 — Dinamik aksiyon üretimi → **Phase 5'e KATILDI**
 **Amaç:** Config'teki tüm sarmalayıcılar menüde.

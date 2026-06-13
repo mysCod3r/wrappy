@@ -15,13 +15,18 @@ export interface WrapRequest {
   readonly spanEnd: number;
   /** `$WIDGET$` placeholder'ı içeren uygulanacak template. */
   readonly template: string;
+  /** Sarmalama sonrası "Format Document" tetiklensin mi? */
+  readonly format: boolean;
 }
 
 /**
  * İmleçteki widget ifadesini, verilen template ile sarmalar.
  *
- * Phase 5: düz metin değişimi (`WorkspaceEdit`). Girinti/format Phase 6'da,
- * tabstop'lu snippet uygulaması Phase 8'de eklenecek.
+ * Düz metin değişimi (`WorkspaceEdit`) uygular; ardından `format` istenmişse
+ * "Format Document" tetikler (template'lerdeki trailing comma sayesinde Dart
+ * formatter widget'ı çok-satırlı, doğru girintiyle açar).
+ *
+ * Tabstop'lu snippet uygulaması Phase 8'de eklenecek.
  */
 export async function wrapCommand(request: WrapRequest): Promise<void> {
   const editor = vscode.window.activeTextEditor;
@@ -40,5 +45,21 @@ export async function wrapCommand(request: WrapRequest): Promise<void> {
 
   const edit = new vscode.WorkspaceEdit();
   edit.replace(document.uri, range, newText);
-  await vscode.workspace.applyEdit(edit);
+  const applied = await vscode.workspace.applyEdit(edit);
+
+  if (applied && request.format) {
+    await formatDocument();
+  }
+}
+
+/**
+ * Aktif editörde "Format Document"ı çalıştırır. Formatter yoksa (örn. Dart
+ * eklentisi kurulu değil) sessizce yutulur — sarmalama yine de uygulanmıştır.
+ */
+async function formatDocument(): Promise<void> {
+  try {
+    await vscode.commands.executeCommand('editor.action.formatDocument');
+  } catch {
+    // Formatter mevcut değil / başarısız — kritik değil.
+  }
 }

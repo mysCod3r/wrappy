@@ -43,6 +43,7 @@ export class WrapWithWidgetProvider implements vscode.CodeActionProvider {
         spanStart: span.start,
         spanEnd: span.end,
         template: wrapper.template,
+        format: config.formatAfterWrap,
       };
       action.command = {
         command: WRAP_COMMAND_ID,
