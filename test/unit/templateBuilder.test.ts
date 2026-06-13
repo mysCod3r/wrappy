@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyTemplate, buildLabel, buildTemplate } from '../../src/config/templateBuilder';
+import {
+  buildLabel,
+  buildSnippet,
+  buildTemplate,
+  escapeSnippet,
+  hasTabstops,
+} from '../../src/config/templateBuilder';
 
 test('buildTemplate — basit widget alanı (varsayılan child)', () => {
   assert.equal(buildTemplate({ widget: 'Center' }), 'Center(child: $WIDGET$,)');
@@ -57,17 +63,26 @@ test('buildLabel — label > widget > template identifier', () => {
   assert.equal(buildLabel({}), undefined);
 });
 
-test('applyTemplate — tüm $WIDGET$ yerine widget metni konur', () => {
+test('escapeSnippet — $, } ve \\ kaçışlanır', () => {
+  assert.equal(escapeSnippet("Text('\${x}')"), "Text('\\\${x\\}')");
+  assert.equal(escapeSnippet('a\\b'), 'a\\\\b');
+});
+
+test('buildSnippet — $WIDGET$ yerine kaçışlanmış widget metni, tabstop korunur', () => {
   assert.equal(
-    applyTemplate('Center(child: $WIDGET$,)', "Text('hi')"),
-    "Center(child: Text('hi'),)",
+    buildSnippet('MxButton(child: $WIDGET$, onTap: $1,)', "Text('hi')"),
+    "MxButton(child: Text('hi'), onTap: $1,)",
   );
 });
 
-test('applyTemplate — birden fazla $WIDGET$ değiştirilir', () => {
-  assert.equal(applyTemplate('$WIDGET$ + $WIDGET$', 'X'), 'X + X');
+test('buildSnippet — widget metnindeki $ tabstop sanılmaz (kaçışlanır)', () => {
+  // Mevcut widget bir interpolation içeriyorsa snippet motoru bozulmamalı.
+  assert.equal(buildSnippet('A(child: $WIDGET$,)', "Text('\${v}')"), "A(child: Text('\\\${v\\}'),)");
 });
 
-test('applyTemplate — widget metnindeki $ regex sorunu yaratmaz', () => {
-  assert.equal(applyTemplate('A($WIDGET$)', "Text('\$x')"), "A(Text('\$x'))");
+test('hasTabstops — template tabstopları algılar, kaçışlananları saymaz', () => {
+  assert.equal(hasTabstops('MxButton(child: x, onTap: $1,)'), true);
+  assert.equal(hasTabstops('MxLayout(builder: (context) => x,)'), false);
+  assert.equal(hasTabstops('A(child: Text(\'\\$money\'),)'), false);
+  assert.equal(hasTabstops('Foo(${1:default})'), true);
 });

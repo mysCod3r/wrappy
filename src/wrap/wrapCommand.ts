@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { applyTemplate } from '../config/templateBuilder';
+import { buildSnippet, hasTabstops } from '../config/templateBuilder';
 
 /** `wrappy.wrap` komutunun adı. */
 export const WRAP_COMMAND_ID = 'wrappy.wrap';
@@ -22,11 +22,12 @@ export interface WrapRequest {
 /**
  * İmleçteki widget ifadesini, verilen template ile sarmalar.
  *
- * Düz metin değişimi (`WorkspaceEdit`) uygular; ardından `format` istenmişse
- * "Format Document" tetikler (template'lerdeki trailing comma sayesinde Dart
- * formatter widget'ı çok-satırlı, doğru girintiyle açar).
+ * Sarmalamayı bir snippet olarak uygular (`editor.insertSnippet`), böylece
+ * template'teki `$1`/`$0` tabstop'ları gerçek snippet davranışı gösterir.
+ * Ardından (tabstop yoksa ve `format` istenmişse) "Format Document" tetikler.
  *
- * Tabstop'lu snippet uygulaması Phase 8'de eklenecek.
+ * Tabstop varsa otomatik format atlanır: formatlama snippet oturumunu
+ * bozabileceğinden, kullanıcı önce alanları doldurur (sonra elle/save'de formatlar).
  */
 export async function wrapCommand(request: WrapRequest): Promise<void> {
   const editor = vscode.window.activeTextEditor;
@@ -41,13 +42,11 @@ export async function wrapCommand(request: WrapRequest): Promise<void> {
   );
 
   const widgetText = document.getText(range);
-  const newText = applyTemplate(request.template, widgetText);
+  const snippetValue = buildSnippet(request.template, widgetText);
 
-  const edit = new vscode.WorkspaceEdit();
-  edit.replace(document.uri, range, newText);
-  const applied = await vscode.workspace.applyEdit(edit);
+  const inserted = await editor.insertSnippet(new vscode.SnippetString(snippetValue), range);
 
-  if (applied && request.format) {
+  if (inserted && request.format && !hasTabstops(snippetValue)) {
     await formatDocument();
   }
 }

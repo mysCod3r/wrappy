@@ -1,12 +1,17 @@
 {
   "wrappy.titlePrefix": "Wrappy: Wrap with ",
   "wrappy.wrappers": [
-    { "widget": "MxButton", "field": "child" },
+    { "widget": "MxButton", "field": "child", "snippetSuffix": "onTap: $1" },
     { "widget": "MxCard", "field": "child" },
-    { "widget": "MxListTile", "field": "title" },
+    {
+      "widget": "MxLayout",
+      "field": "builder",
+      "fieldType": "builder",
+      "builderSignature": "(context)"
+    },
     {
       "widget": "MxPadding",
-      "template": "MxPadding(padding: const EdgeInsets.all(16.0), child: $WIDGET$,)"
+      "template": "MxPadding(padding: const EdgeInsets.all($1), child: $WIDGET$,)"
     }
   ]
 }

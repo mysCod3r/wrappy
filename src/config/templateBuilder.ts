@@ -54,11 +54,29 @@ export function buildTemplate(raw: RawWrapperConfig): string | undefined {
 }
 
 /**
- * Template içindeki tüm `$WIDGET$` placeholder'larını mevcut widget metniyle
- * değiştirir. (Regex değil, düz string değişimi — `$` özel karakter sorunları olmaz.)
+ * VS Code snippet sözdiziminde özel olan karakterleri (`\`, `$`, `}`) kaçışlar.
+ * Mevcut widget metni snippet olarak eklenmeden önce buradan geçirilir; aksi
+ * halde widget içindeki `$` (örn. string interpolation) tabstop sanılır.
  */
-export function applyTemplate(template: string, widgetText: string): string {
-  return template.split(WIDGET_PLACEHOLDER).join(widgetText);
+export function escapeSnippet(text: string): string {
+  return text.replace(/\\/g, '\\\\').replace(/\$/g, '\\$').replace(/\}/g, '\\}');
+}
+
+/**
+ * Template'ten, `editor.insertSnippet`'e verilebilecek bir snippet metni üretir:
+ * template'in kendi tabstop'ları (`$1`, `$0`, ...) korunur; `$WIDGET$` yerine
+ * **kaçışlanmış** mevcut widget metni konur.
+ */
+export function buildSnippet(template: string, widgetText: string): string {
+  return template.split(WIDGET_PLACEHOLDER).join(escapeSnippet(widgetText));
+}
+
+/**
+ * Snippet metninde (kaçışlanmamış) bir tabstop / placeholder var mı?
+ * (`$1`, `$0`, `${1:...}` ...). Kaçışlanmış `\$` sayılmaz.
+ */
+export function hasTabstops(snippet: string): boolean {
+  return /(?<!\\)\$(?:\d|\{)/.test(snippet);
 }
 
 /**

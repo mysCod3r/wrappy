@@ -3,10 +3,10 @@
 Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
 
 ## 📍 Durum
-- Aktif faz: **Phase 6 — Indent + format (TAMAM)**
-- Aktif görev: — (Phase 6 bitti, Phase 8 onayı bekleniyor; Phase 7 zaten Phase 5'e katılmıştı)
-- Son tamamlanan: **Phase 6** (sarmalama sonrası Format Document + wrappy.formatAfterWrap ayarı; F5 ile doğrulandı)
-- Sıradaki: **Phase 8 — Builder alanı + tabstop** (insertSnippet)
+- Aktif faz: **Phase 8 — Builder alanı + tabstop (TAMAM)**
+- Aktif görev: — (Phase 8 bitti, Phase 9 onayı bekleniyor)
+- Son tamamlanan: **Phase 8** (insertSnippet + escape + tabstop; builder zaten Phase 2'de destekliydi; 28 unit test)
+- Sıradaki: **Phase 9 — Kenar durumlar & integration test suite**
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
 - Son güncelleme: 2026-06-14
 
@@ -104,8 +104,8 @@ test/
 ### Phase 8 — Builder alanı + tabstop
 **Amaç:** builder fieldType + insertSnippet tabstop.
 **Kabul:** Builder sarmalama doğru, tabstop geçişi çalışıyor.
-- [ ] 8.1 templateBuilder builder desteği (signature => $WIDGET$)
-- [ ] 8.2 wrapCommand insertSnippet + snippetSuffix tabstop
+- [x] 8.1 builder desteği (signature => $WIDGET$) — zaten Phase 2 templateBuilder'da vardı; örnek config'e MxLayout builder eklendi
+- [x] 8.2 wrapCommand insertSnippet'e geçti + escapeSnippet/buildSnippet/hasTabstops (widget metnindeki $ kaçışlanır; tabstop varken auto-format atlanır) + onTap:$1 örnek wrapper
 
 ### Phase 9 — Kenar durumlar & test suite
 **Amaç:** Integration testleri + fixture'lar.
