@@ -5,8 +5,8 @@ Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extensio
 ## 📍 Durum
 - Aktif faz: **Phase 10 — Polish (TAMAM)** → 🎉 **v1 TAMAMLANDI**
 - Aktif görev: — (v1 bitti; sıradaki opsiyonel Phase 11/v2; main'e PR onayı bekleniyor)
-- Son tamamlanan: **Bugfix** (head-only tespit + ignoreWidgets) — 34 unit + 7 integration yeşil
-- Önceki: **Phase 10** (ikon, README, metadata, .vsix paketlendi)
+- Son tamamlanan: **Phase 11.2** (sarmalayıcı yönetimi komut sihirbazı — Add/Manage Wrappers)
+- Önceki: Bugfix (head-only tespit + ignoreWidgets); Phase 10 (paketleme)
 - Sıradaki: **Phase 11 (ops.)** — Unwrap / structured settings UI / multi-cursor
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
 - Son güncelleme: 2026-06-14
@@ -123,7 +123,7 @@ test/
 
 ### Phase 11 (opsiyonel) — v2
 - [ ] 11.1 Unwrap
-- [ ] 11.2 Structured settings UI
+- [x] 11.2 Sarmalayıcı yönetimi UI — komut sihirbazı: `Wrappy: Add Wrapper` (QuickPick/InputBox adım adım) + `Wrappy: Manage Wrappers` (listele/sil, scope-aware). src/ui/wrapperWizard.ts
 - [ ] 11.3 Selection / multi-cursor
 
 ## Örnek Config (hedef şema)

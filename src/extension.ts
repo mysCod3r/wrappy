@@ -4,6 +4,12 @@ import { CONFIG_SECTION } from './config/schema';
 import { HeuristicWidgetSpanFinder } from './detection/widgetSpanFinder';
 import { WrapWithWidgetProvider, WRAPPY_CODE_ACTION_METADATA } from './wrap/wrapAction';
 import { wrapCommand, WRAP_COMMAND_ID } from './wrap/wrapCommand';
+import {
+  addWrapperCommand,
+  ADD_WRAPPER_COMMAND_ID,
+  manageWrappersCommand,
+  MANAGE_WRAPPERS_COMMAND_ID,
+} from './ui/wrapperWizard';
 
 const OUTPUT_CHANNEL_NAME = 'Wrappy';
 
@@ -48,6 +54,8 @@ export function activate(context: vscode.ExtensionContext): void {
       void vscode.window.showInformationMessage('Hello from Wrappy 👋');
     }),
     vscode.commands.registerCommand(WRAP_COMMAND_ID, (request) => wrapCommand(request)),
+    vscode.commands.registerCommand(ADD_WRAPPER_COMMAND_ID, () => addWrapperCommand()),
+    vscode.commands.registerCommand(MANAGE_WRAPPERS_COMMAND_ID, () => manageWrappersCommand()),
     vscode.languages.registerCodeActionsProvider(
       SUPPORTED_LANGUAGES,
       new WrapWithWidgetProvider(new HeuristicWidgetSpanFinder()),

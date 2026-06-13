@@ -46,6 +46,19 @@ npm run vsix          # wrappy-0.0.1.vsix üretir
 code --install-extension wrappy-0.0.1.vsix
 ```
 
+## Sarmalayıcı ekleme / yönetme
+
+İki yol var:
+
+- **Komut sihirbazı (önerilen, JSON'a dokunmadan):** Komut paleti (`Cmd/Ctrl+Shift+P`) →
+  - **`Wrappy: Add Wrapper`** — widget adı, alan tipi (widget/builder), alan adı, (builder ise) imza
+    ve opsiyonel ek argümanları (`onTap: $1`) adım adım sorar; Workspace veya User ayarlarına yazar.
+  - **`Wrappy: Manage Wrappers`** — tanımlı sarmalayıcıları listeler, seçileni siler.
+- **Elle JSON** — aşağıdaki şemayla `settings.json`'a yaz (gelişmiş / toplu düzenleme için).
+
+> `titlePrefix`, `formatAfterWrap`, `ignoreWidgets` ayarları **Settings UI**'da (Cmd+, → "wrappy")
+> doğrudan düzenlenebilir.
+
 ## Yapılandırma
 
 `settings.json` (global) veya `.vscode/settings.json` (workspace — global'i ezer) içine ekle:
