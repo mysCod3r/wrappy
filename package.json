@@ -31,7 +31,60 @@
         "title": "Hello",
         "category": "Wrappy"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Wrappy",
+      "properties": {
+        "wrappy.titlePrefix": {
+          "type": "string",
+          "default": "Wrap with ",
+          "markdownDescription": "Quick-fix menüsünde sarmalayıcı etiketlerinin başına eklenen önek (örn. `Wrap with MxButton`)."
+        },
+        "wrappy.wrappers": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "İmleçteki widget'ı sarmalamak için kullanılabilecek sarmalayıcı tanımları. Her tanım ya structured alanlarla (`widget`/`field`/`fieldType`) ya da ham bir `template` ile verilir.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "widget": {
+                "type": "string",
+                "description": "Sarmalayıcı widget adı, örn. \"MxButton\". 'template' verilmediyse zorunlu."
+              },
+              "field": {
+                "type": "string",
+                "default": "child",
+                "description": "Mevcut widget'ın yerleşeceği hedef alan, örn. \"child\", \"body\", \"builder\"."
+              },
+              "fieldType": {
+                "type": "string",
+                "enum": ["widget", "builder"],
+                "default": "widget",
+                "description": "Hedef alanın bir widget mı yoksa builder fonksiyonu mu beklediği."
+              },
+              "builderSignature": {
+                "type": "string",
+                "default": "(context)",
+                "description": "fieldType 'builder' iken kullanılacak imza, örn. \"(context)\", \"(context, constraints)\"."
+              },
+              "snippetSuffix": {
+                "type": "string",
+                "description": "Hedef alandan sonra eklenecek ek argümanlar, örn. \"onTap: $1\". Tabstop ($1, $0) içerebilir."
+              },
+              "template": {
+                "type": "string",
+                "markdownDescription": "Ham snippet template. Verilirse structured alanların yerine kullanılır ve `$WIDGET$` placeholder'ını içermelidir."
+              },
+              "label": {
+                "type": "string",
+                "description": "Menüde gösterilecek özel etiket (yoksa widget adından üretilir)."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",

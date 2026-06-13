@@ -1,4 +1,6 @@
 import * as vscode from 'vscode';
+import { readConfig } from './config/configReader';
+import { CONFIG_SECTION } from './config/schema';
 
 const OUTPUT_CHANNEL_NAME = 'Wrappy';
 
@@ -14,14 +16,35 @@ export function getOutputChannel(): vscode.OutputChannel {
   return outputChannel;
 }
 
+/** Config'i okur ve özetini output channel'a yazar (uyarılarla birlikte). */
+function logConfig(channel: vscode.OutputChannel): void {
+  const config = readConfig(undefined, (warning) => {
+    const where = warning.index >= 0 ? `wrappers[${warning.index}]` : 'wrappers';
+    channel.appendLine(`[wrappy] config uyarısı: ${where}: ${warning.message}`);
+  });
+  channel.appendLine(
+    `[wrappy] config yüklendi: ${config.wrappers.length} sarmalayıcı, titlePrefix="${config.titlePrefix}"`,
+  );
+  for (const wrapper of config.wrappers) {
+    channel.appendLine(`  • ${wrapper.label} → ${wrapper.template}`);
+  }
+}
+
 export function activate(context: vscode.ExtensionContext): void {
   const channel = getOutputChannel();
   channel.appendLine('[wrappy] activated');
+  logConfig(channel);
 
   context.subscriptions.push(
     vscode.commands.registerCommand('wrappy.hello', () => {
       channel.appendLine('[wrappy] hello command invoked');
       void vscode.window.showInformationMessage('Hello from Wrappy 👋');
+    }),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration(CONFIG_SECTION)) {
+        channel.appendLine('[wrappy] config değişti, yeniden yükleniyor');
+        logConfig(channel);
+      }
     }),
   );
 }

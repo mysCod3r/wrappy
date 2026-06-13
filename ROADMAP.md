@@ -3,11 +3,11 @@
 Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
 
 ## 📍 Durum
-- Aktif faz: **Phase 1 — Scaffold**
-- Aktif görev: **1.1** (scaffold dosyaları)
-- Son tamamlanan: Phase 0 (keşif & kararlar, ROADMAP kilitlendi)
-- Sıradaki: Phase 2 — Config şeması & okuma
-- Son güncelleme: 2026-06-13 (git henüz init değil)
+- Aktif faz: **Phase 2 — Config şeması & okuma (TAMAM)**
+- Aktif görev: — (Phase 2 bitti, Phase 3 onayı bekleniyor)
+- Son tamamlanan: **Phase 2** (config şeması + okuma + doğrulama, typecheck/lint/compile temiz)
+- Sıradaki: **Phase 3 — CodeActionProvider iskeleti**
+- Son güncelleme: 2026-06-13
 
 ## Karar Günlüğü
 - [2026-06-13] **Widget tespiti: Heuristik (A)** — saf TS bracket-matching seçildi; dış bağımlılık yok, hızlı, ~%95 vaka. `WidgetSpanFinder` arayüzü ardına soyutlanacak ki ileride Dart analyzer (B) eklenebilsin.
@@ -23,6 +23,7 @@ Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extensio
 - [2026-06-13] **Aksiyon başlığı:** Özelleştirilebilir önek `wrappy.titlePrefix` (varsayılan `"Wrap with "`).
 - [2026-06-13] **Editör/Log:** Birincil VS Code, OpenVSX uyumlu. Output channel debug log. Telemetri YOK.
 - [2026-06-13] **Min VS Code:** `^1.85.0`.
+- [2026-06-13] **Sıralama düzeltmesi:** `templateBuilder.ts` (plan: Phase 5/8) Phase 2'ye çekildi, çünkü `configReader` her geçerli entry'yi normalize ederken `$WIDGET$` template'ine indirgemek zorunda. Template **üretimi** artık config katmanında; Phase 5/8 template'i **uygulama** (span replace, insertSnippet, format) işine odaklanacak. Kapsam değişmedi, yalnızca yer değişti.
 
 ## Mimari (hedef)
 ```
@@ -55,16 +56,16 @@ test/
 ### Phase 1 — Scaffold
 **Amaç:** `F5` ile açılan, tek "Hello wrappy" komutu olan boş extension.
 **Kabul:** `F5` → Extension Development Host'ta `Wrappy: Hello` komutu çalışıyor; `npm run compile`/lint temiz.
-- [ ] 1.1 package.json (publisher, engines ^1.85.0, activationEvents, contributes.command, MIT), tsconfig, esbuild, .eslintrc, .prettierrc, .vscodeignore, .gitignore, launch.json
-- [ ] 1.2 src/extension.ts + Output channel + `wrappy.hello` komutu
-- [ ] 1.3 `git init`, ilk commit; `npm install` + compile doğrulaması
+- [x] 1.1 package.json + tsconfig + esbuild + .eslintrc + .prettierrc + .vscodeignore + .gitignore + launch.json + tasks.json (commit 227c78a)
+- [x] 1.2 src/extension.ts + Output channel + `wrappy.hello` komutu (commit 227c78a)
+- [x] 1.3 `git init` + ilk commit; `npm install` ✓, compile ✓, typecheck ✓, lint ✓, dist/extension.js üretildi
 
 ### Phase 2 — Config şeması & okuma
 **Amaç:** `wrappy.wrappers` settings okuma + doğrulama.
 **Kabul:** Geçerli config okunup loglanıyor; bozuk entry sessizce atlanıyor, çökmüyor.
-- [ ] 2.1 package.json contributes.configuration (`wrappy.wrappers`, `wrappy.titlePrefix`)
-- [ ] 2.2 config/schema.ts tipleri + sabitler
-- [ ] 2.3 config/configReader.ts (workspace>global, validation, logger uyarı)
+- [x] 2.1 package.json contributes.configuration (`wrappy.wrappers` items şeması, `wrappy.titlePrefix`)
+- [x] 2.2 config/schema.ts tipleri + sabitler (WIDGET_PLACEHOLDER, CONFIG_KEYS, FieldType, RawWrapperConfig, WrapperDefinition)
+- [x] 2.3 config/configReader.ts (readConfig + saf `validateWrappers`) + config/templateBuilder.ts (buildTemplate/buildLabel) + extension.ts'te aktivasyon & onDidChangeConfiguration logu
 
 ### Phase 3 — CodeActionProvider iskeleti
 **Amaç:** Dart diline register; statik test aksiyonu.
