@@ -23,9 +23,10 @@ export interface WidgetSpanFinder {
   /**
    * @param text Tam doküman metni.
    * @param offset İmlecin karakter offset'i.
-   * @returns İmleci içeren widget aralığı, yoksa `undefined`.
+   * @param ignore Sarmalanmayacak (widget olmayan) constructor adları, örn. `EdgeInsets`.
+   * @returns İmlecin **adının üzerinde olduğu** widget aralığı, yoksa `undefined`.
    */
-  find(text: string, offset: number): WidgetSpan | undefined;
+  find(text: string, offset: number, ignore?: ReadonlySet<string>): WidgetSpan | undefined;
 }
 
 // --- Karakter sınıfı yardımcıları ---------------------------------------------
@@ -243,8 +244,12 @@ function prevNonWhitespaceChar(text: string, idx: number): string | undefined {
 }
 
 interface InvocationHead {
+  /** Baş identifier'ın (type adı) başlangıç offset'i. */
   readonly identStart: number;
+  /** Çağrının açan `(` offset'i. `[identStart, openParen]` "head" bölgesidir. */
   readonly openParen: number;
+  /** Baş identifier (type adı), örn. `MxButton`. Ignore kontrolü için. */
+  readonly name: string;
 }
 
 /**
@@ -285,7 +290,7 @@ function collectHeads(text: string): InvocationHead[] {
       if (!precededByDot && looksLikeWidgetName(text, start)) {
         const openParen = invocationOpenParen(text, end);
         if (openParen !== undefined) {
-          heads.push({ identStart: start, openParen });
+          heads.push({ identStart: start, openParen, name: text.slice(start, end) });
         }
       }
       continue;
@@ -300,10 +305,23 @@ function collectHeads(text: string): InvocationHead[] {
  * Heuristik (AST'siz) widget span tespiti.
  */
 export class HeuristicWidgetSpanFinder implements WidgetSpanFinder {
-  public find(text: string, offset: number): WidgetSpan | undefined {
+  public find(text: string, offset: number, ignore?: ReadonlySet<string>): WidgetSpan | undefined {
     let best: WidgetSpan | undefined;
+    let bestHeadLength = Number.POSITIVE_INFINITY;
 
     for (const head of collectHeads(text)) {
+      // Sadece imleç widget'ın "head"i (ad + jenerik + named-ctor, açan `(`'e
+      // kadar) üzerindeyse teklif et. Böylece argümanların arasında/boşlukta
+      // ya da çevreleyen başka bir ifadenin içinde olunca aksiyon üretilmez.
+      if (offset < head.identStart || offset > head.openParen) {
+        continue;
+      }
+
+      // Widget olmayan, bilinen constructor'ları (EdgeInsets, TextStyle, ...) atla.
+      if (ignore?.has(head.name)) {
+        continue;
+      }
+
       const close = findMatchingParen(text, head.openParen);
       if (close === undefined) {
         continue;
@@ -311,13 +329,10 @@ export class HeuristicWidgetSpanFinder implements WidgetSpanFinder {
       const start = head.identStart;
       const end = close + 1;
 
-      // İmleç bu aralıkta mı? (sınırlar dahil: ad öncesi ve `)` sonrası)
-      if (offset < start || offset > end) {
-        continue;
-      }
-
-      // En küçük (en içteki) aralığı tercih et.
-      if (!best || end - start < best.end - best.start) {
+      // Head bölgeleri çakışmaz ama güvenlik için en içteki (en kısa) head'i seç.
+      const headLength = head.openParen - start;
+      if (headLength < bestHeadLength) {
+        bestHeadLength = headLength;
         best = { start, end, text: text.slice(start, end) };
       }
     }

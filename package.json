@@ -54,6 +54,12 @@
           "default": true,
           "markdownDescription": "Sarmalama uygulandıktan sonra \"Format Document\" tetiklensin mi? (Dart formatter girintiyi ve trailing comma'yı düzenler.)"
         },
+        "wrappy.ignoreWidgets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "markdownDescription": "İmleç bunların üzerindeyken wrap teklif edilmez. Yaygın widget-olmayan tipler (`EdgeInsets`, `TextStyle`, `Duration`, `Color`, `BoxDecoration` …) zaten yerleşik olarak yok sayılır; buraya kendi tiplerinizi eklersiniz."
+        },
         "wrappy.wrappers": {
           "type": "array",
           "default": [],

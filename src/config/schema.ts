@@ -16,7 +16,63 @@ export const CONFIG_KEYS = {
   wrappers: 'wrappers',
   titlePrefix: 'titlePrefix',
   formatAfterWrap: 'formatAfterWrap',
+  ignoreWidgets: 'ignoreWidgets',
 } as const;
+
+/**
+ * Büyük harfle başlayan ama widget OLMAYAN, yaygın Flutter constructor/değer
+ * tipleri. İmleç bunların üzerindeyken wrap teklif edilmez. Kullanıcı
+ * `wrappy.ignoreWidgets` ile bu listeyi genişletebilir.
+ */
+export const DEFAULT_IGNORED_WIDGETS: readonly string[] = [
+  'EdgeInsets',
+  'EdgeInsetsDirectional',
+  'EdgeInsetsGeometry',
+  'TextStyle',
+  'TextSpan',
+  'TextTheme',
+  'TextPainter',
+  'Color',
+  'Colors',
+  'ColorScheme',
+  'Duration',
+  'Curve',
+  'Curves',
+  'Tween',
+  'Offset',
+  'Size',
+  'Rect',
+  'Radius',
+  'BorderRadius',
+  'BorderRadiusDirectional',
+  'Border',
+  'BorderSide',
+  'BoxDecoration',
+  'BoxConstraints',
+  'BoxShadow',
+  'Shadow',
+  'LinearGradient',
+  'RadialGradient',
+  'SweepGradient',
+  'Alignment',
+  'AlignmentDirectional',
+  'FractionalOffset',
+  'Matrix4',
+  'Key',
+  'ValueKey',
+  'ObjectKey',
+  'UniqueKey',
+  'GlobalKey',
+  'ThemeData',
+  'IconThemeData',
+  'Locale',
+  'TimeOfDay',
+  'DateTime',
+  'Uri',
+  'TextEditingController',
+  'ScrollController',
+  'FocusNode',
+];
 
 /** Aksiyon başlığı varsayılan öneki. */
 export const DEFAULT_TITLE_PREFIX = 'Wrap with ';
@@ -68,5 +124,7 @@ export interface WrapperDefinition {
 export interface WrappyConfig {
   readonly titlePrefix: string;
   readonly formatAfterWrap: boolean;
+  /** Wrap teklif edilmeyecek constructor adları (varsayılanlar + kullanıcı eklemeleri). */
+  readonly ignoredWidgets: ReadonlySet<string>;
   readonly wrappers: readonly WrapperDefinition[];
 }

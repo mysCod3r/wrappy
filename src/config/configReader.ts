@@ -11,6 +11,7 @@ import {
   CONFIG_KEYS,
   CONFIG_SECTION,
   DEFAULT_FORMAT_AFTER_WRAP,
+  DEFAULT_IGNORED_WIDGETS,
   DEFAULT_TITLE_PREFIX,
   RawWrapperConfig,
   WrapperDefinition,
@@ -93,6 +94,11 @@ export function readConfig(
     CONFIG_KEYS.formatAfterWrap,
     DEFAULT_FORMAT_AFTER_WRAP,
   );
+  const userIgnored = config.get<string[]>(CONFIG_KEYS.ignoreWidgets, []) ?? [];
+  const ignoredWidgets = new Set<string>([
+    ...DEFAULT_IGNORED_WIDGETS,
+    ...userIgnored.filter((name) => typeof name === 'string' && name.trim().length > 0),
+  ]);
   const rawWrappers = config.get<unknown>(CONFIG_KEYS.wrappers);
 
   const { wrappers, warnings } = validateWrappers(rawWrappers);
@@ -100,5 +106,5 @@ export function readConfig(
     warnings.forEach(onWarning);
   }
 
-  return { titlePrefix, formatAfterWrap, wrappers };
+  return { titlePrefix, formatAfterWrap, ignoredWidgets, wrappers };
 }

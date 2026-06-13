@@ -5,7 +5,8 @@ Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extensio
 ## 📍 Durum
 - Aktif faz: **Phase 10 — Polish (TAMAM)** → 🎉 **v1 TAMAMLANDI**
 - Aktif görev: — (v1 bitti; sıradaki opsiyonel Phase 11/v2; main'e PR onayı bekleniyor)
-- Son tamamlanan: **Phase 10** (ikon, README, metadata, .vsix paketlendi — 14 KB)
+- Son tamamlanan: **Bugfix** (head-only tespit + ignoreWidgets) — 34 unit + 7 integration yeşil
+- Önceki: **Phase 10** (ikon, README, metadata, .vsix paketlendi)
 - Sıradaki: **Phase 11 (ops.)** — Unwrap / structured settings UI / multi-cursor
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
 - Son güncelleme: 2026-06-14
@@ -24,6 +25,7 @@ Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extensio
 - [2026-06-13] **Aksiyon başlığı:** Özelleştirilebilir önek `wrappy.titlePrefix` (varsayılan `"Wrap with "`).
 - [2026-06-13] **Editör/Log:** Birincil VS Code, OpenVSX uyumlu. Output channel debug log. Telemetri YOK.
 - [2026-06-13] **Min VS Code:** `^1.85.0`.
+- [2026-06-14] **Bugfix (tespit precision):** İki yanlış-pozitif giderildi. (1) `find` artık **head-only**: imleç yalnızca widget'ın adı (`[identStart, openParen]`) üzerindeyse teklif sunar — argüman arası/boşluk/virgül sonrası artık aksiyon üretmez. (2) Widget olmayan yaygın constructor'lar (EdgeInsets, TextStyle, Duration, Color, BoxDecoration … = `DEFAULT_IGNORED_WIDGETS`) + kullanıcı `wrappy.ignoreWidgets` listesi yok sayılır. 4 unit + 2 integration regresyon testi eklendi.
 - [2026-06-14] **Phase 7 → Phase 5 birleştirme:** Wrap dönüşümünü uçtan uca test edebilmek için provider'ın config'ten dinamik aksiyon üretmesi ve titlePrefix uygulaması Phase 5'te yapıldı. Phase 7 ayrı bir adım olarak kalmadı (kapsam aynı, yalnızca daha erken). Builder alanı + tabstop hâlâ Phase 8'de.
 - [2026-06-13] **Sıralama düzeltmesi:** `templateBuilder.ts` (plan: Phase 5/8) Phase 2'ye çekildi, çünkü `configReader` her geçerli entry'yi normalize ederken `$WIDGET$` template'ine indirgemek zorunda. Template **üretimi** artık config katmanında; Phase 5/8 template'i **uygulama** (span replace, insertSnippet, format) işine odaklanacak. Kapsam değişmedi, yalnızca yer değişti.
 

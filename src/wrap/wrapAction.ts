@@ -28,12 +28,12 @@ export class WrapWithWidgetProvider implements vscode.CodeActionProvider {
     _token: vscode.CancellationToken,
   ): vscode.CodeAction[] {
     const offset = document.offsetAt(range.start);
-    const span = this.finder.find(document.getText(), offset);
+    const config = readConfig(document.uri);
+    const span = this.finder.find(document.getText(), offset, config.ignoredWidgets);
     if (!span) {
       return [];
     }
 
-    const config = readConfig(document.uri);
     return config.wrappers.map((wrapper) => {
       const action = new vscode.CodeAction(
         `${config.titlePrefix}${wrapper.label}`,

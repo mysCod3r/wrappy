@@ -16,9 +16,27 @@ test('basit widget — ad üzerindeyken tüm ifade', () => {
   assert.equal(spanAtMarker(text, 'Text'), `Text('hi')`);
 });
 
-test('imleç ifadenin tam sonunda (kapanan parantezden sonra)', () => {
+test('head-only: imleç kapanan parantezden SONRA ise teklif yok', () => {
   const text = `Text('hi')`;
-  assert.equal(finder.find(text, text.length)?.text, `Text('hi')`);
+  assert.equal(finder.find(text, text.length), undefined);
+});
+
+test('head-only: imleç açan parantezde (adın hemen sonunda) teklif var', () => {
+  const text = `Text('hi')`;
+  assert.equal(finder.find(text, 4)?.text, `Text('hi')`); // '(' konumu
+});
+
+test('head-only: imleç argümanların arasındayken (widget adında değil) teklif yok', () => {
+  const text = `Column(children: [Text('a'), Text('b')])`;
+  // 'children' argümanının içinde, virgülden sonra bir boşlukta:
+  const offset = text.indexOf(', Text') + 1;
+  assert.equal(finder.find(text, offset), undefined);
+});
+
+test('head-only: imleç hiçbir widget adının üstünde değilken teklif yok', () => {
+  const text = `Padding(\n  padding: EdgeInsets.all(8),\n  child: Text('x'),\n)`;
+  const offset = text.indexOf('padding:'); // argüman adı, widget değil
+  assert.equal(finder.find(text, offset), undefined);
 });
 
 test('nested — dış widget adında dış ifadeyi sarmalar', () => {
@@ -86,4 +104,24 @@ test('_Private widget adı kabul edilir', () => {
 test('const ile başlayan widget — sadece widget ifadesi (const hariç)', () => {
   const text = `const Text('hi')`;
   assert.equal(spanAtMarker(text, 'Text'), `Text('hi')`);
+});
+
+test('ignore: widget olmayan constructor (EdgeInsets) atlanır', () => {
+  const text = `EdgeInsets.all(8)`;
+  const ignore = new Set(['EdgeInsets']);
+  assert.equal(finder.find(text, text.indexOf('EdgeInsets'), ignore), undefined);
+});
+
+test('ignore: iç ifade yok sayılsa da dış widget teklif edilir', () => {
+  const text = `Padding(padding: EdgeInsets.all(8), child: Text('x'))`;
+  const ignore = new Set(['EdgeInsets']);
+  // imleç Padding adında → Padding teklif edilir
+  assert.equal(finder.find(text, 0, ignore)?.text, text);
+  // imleç EdgeInsets adında → teklif yok (yok sayılı)
+  assert.equal(finder.find(text, text.indexOf('EdgeInsets'), ignore), undefined);
+});
+
+test('ignore: ignore verilmezse EdgeInsets de eşleşir (saf finder davranışı)', () => {
+  const text = `EdgeInsets.all(8)`;
+  assert.equal(finder.find(text, 0)?.text, text);
 });

@@ -96,6 +96,28 @@ suite('wrappy integration', () => {
     assert.deepEqual(titles, []);
   });
 
+  test('widget olmayan constructor (EdgeInsets) üzerinde Wrappy aksiyonu yok', async () => {
+    await setWrappers([{ widget: 'MxButton', field: 'child' }]);
+    const source = "Padding(padding: EdgeInsets.all(8), child: Text('x'))";
+    const editor = await openDart(source);
+
+    const onPadding = await wrappyActionTitlesAt(editor, 0);
+    assert.ok(onPadding.includes('WRAPPYTEST: MxButton'), 'Padding teklif edilmeli');
+
+    const onEdgeInsets = await wrappyActionTitlesAt(editor, source.indexOf('EdgeInsets'));
+    assert.deepEqual(onEdgeInsets, [], 'EdgeInsets teklif edilmemeli');
+  });
+
+  test('imleç argümanların arasındayken (virgül sonrası) Wrappy aksiyonu yok', async () => {
+    await setWrappers([{ widget: 'MxButton', field: 'child' }]);
+    const source = "Column(children: [Text('a'), Text('b')])";
+    const editor = await openDart(source);
+
+    const offset = source.indexOf(', Text') + 1; // virgülden sonraki boşluk
+    const titles = await wrappyActionTitlesAt(editor, offset);
+    assert.deepEqual(titles, []);
+  });
+
   test('bozuk entry atlanır, geçerli olan kalır (extension çökmesin)', async () => {
     await setWrappers([
       { field: 'child' }, // geçersiz: widget/template yok

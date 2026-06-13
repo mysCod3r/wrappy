@@ -95,13 +95,19 @@ code --install-extension wrappy-0.0.1.vsix
 |---|---|---|
 | `wrappy.titlePrefix` | `"Wrap with "` | Menü etiketlerinin başına eklenen önek. |
 | `wrappy.formatAfterWrap` | `true` | Sarmalama sonrası "Format Document" tetiklensin mi? (Tabstop'lu sarmalamalarda atlanır.) |
+| `wrappy.ignoreWidgets` | `[]` | İmleç bunların üzerindeyken wrap teklif edilmez. Yaygın widget-olmayan tipler (`EdgeInsets`, `TextStyle`, `Duration`, `Color`, `BoxDecoration` …) zaten yerleşik olarak yok sayılır; buraya **kendi** tiplerinizi eklersiniz. |
 
 ## Nasıl çalışır?
 
-1. Bir `.dart` dosyasında bir widget'ın üzerine imleci koy.
+1. Bir `.dart` dosyasında sarmalamak istediğin widget'ın **adının** üzerine imleci koy
+   (örn. `Text`, `Column`). Wrappy yalnızca imleç bir widget'ın **adı (head)** üzerindeyken
+   teklif sunar — argümanların arasında, boşlukta ya da virgül sonrasında değil.
 2. **cmd+.** (Quick Fix) / Windows-Linux'ta **Ctrl+.**.
 3. `wrappy.wrappers`'taki her sarmalayıcı `<titlePrefix><widget>` etiketiyle listede görünür.
 4. Birini seç → mevcut widget, sarmalayıcının ilgili alanına yerleşir; varsa tabstop'a odaklanılır.
+
+> Widget olmayan yaygın constructor'lar (`EdgeInsets`, `TextStyle`, `Duration` …) yok sayılır;
+> kendi tiplerini `wrappy.ignoreWidgets` ile ekleyebilirsin.
 
 ## Geliştirme
 
@@ -119,7 +125,8 @@ Yol haritası ve kararlar için: [ROADMAP.md](ROADMAP.md).
 ## Sınırlamalar (v1)
 
 - Widget tespiti **sezgiseldir** (AST değil); vakaların ~%95'ini karşılar. İmleci sarmak istediğin
-  widget'ın **adının** üzerine koymak en güvenilir sonucu verir.
+  widget'ın **adının** üzerine koymak gerekir. Tip bilgisi olmadığı için widget olmayan
+  constructor'lar yerleşik bir ignore listesiyle (+ `wrappy.ignoreWidgets`) ayıklanır.
 - v1 yalnızca **wrap** yapar. Unwrap, seçili aralık ve multi-cursor desteği yol haritasında (v2).
 
 ## Lisans
