@@ -10,7 +10,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Geçici bir `.dart` dosyası oluşturup editörde açar (scheme: file). */
+/** Creates a temporary `.dart` file and opens it in the editor (scheme: file). */
 async function openDart(content: string): Promise<vscode.TextEditor> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wrappy-'));
   const file = path.join(dir, 'sample.dart');
@@ -19,7 +19,7 @@ async function openDart(content: string): Promise<vscode.TextEditor> {
   return vscode.window.showTextDocument(doc);
 }
 
-/** Verilen offset'teki imleç için Wrappy'nin ürettiği aksiyon başlıklarını döner. */
+/** Returns the titles of the actions Wrappy produces for the cursor at `offset`. */
 async function wrappyActionTitlesAt(
   editor: vscode.TextEditor,
   offset: number,
@@ -53,7 +53,7 @@ suite('wrappy integration', () => {
     await config.update('titlePrefix', undefined, vscode.ConfigurationTarget.Global);
   });
 
-  test('wrappy.wrap komutu widget ifadesini sarmalar', async () => {
+  test('the wrappy.wrap command wraps the widget expression', async () => {
     const source = "Text('hi')";
     const editor = await openDart(source);
 
@@ -68,27 +68,27 @@ suite('wrappy integration', () => {
     assert.match(editor.document.getText(), /Center\(child: Text\('hi'\),\)/);
   });
 
-  test('imleç widget üzerindeyken yapılandırılmış sarmalayıcılar sunulur', async () => {
+  test('configured wrappers are offered when the cursor is on a widget', async () => {
     await setWrappers([
-      { widget: 'MxButton', field: 'child' },
-      { widget: 'MxCard', field: 'child' },
+      { widget: 'Center', field: 'child' },
+      { widget: 'Expanded', field: 'child' },
     ]);
     const editor = await openDart("Text('hi')");
 
-    const titles = await wrappyActionTitlesAt(editor, 1); // 'Text' üzerinde
-    assert.ok(titles.includes('WRAPPYTEST: MxButton'), `başlıklar: ${titles.join(', ')}`);
-    assert.ok(titles.includes('WRAPPYTEST: MxCard'), `başlıklar: ${titles.join(', ')}`);
+    const titles = await wrappyActionTitlesAt(editor, 1); // on 'Text'
+    assert.ok(titles.includes('WRAPPYTEST: Center'), `titles: ${titles.join(', ')}`);
+    assert.ok(titles.includes('WRAPPYTEST: Expanded'), `titles: ${titles.join(', ')}`);
   });
 
-  test('imleç widget üzerinde değilken Wrappy aksiyonu üretmez', async () => {
-    await setWrappers([{ widget: 'MxButton', field: 'child' }]);
+  test('no Wrappy action when the cursor is not on a widget', async () => {
+    await setWrappers([{ widget: 'Center', field: 'child' }]);
     const editor = await openDart('var x = 1 + 2;');
 
     const titles = await wrappyActionTitlesAt(editor, editor.document.getText().indexOf('x'));
     assert.deepEqual(titles, []);
   });
 
-  test('boş config — widget üzerinde bile Wrappy aksiyonu yok', async () => {
+  test('empty config — no Wrappy action even on a widget', async () => {
     await setWrappers([]);
     const editor = await openDart("Text('hi')");
 
@@ -96,37 +96,37 @@ suite('wrappy integration', () => {
     assert.deepEqual(titles, []);
   });
 
-  test('widget olmayan constructor (EdgeInsets) üzerinde Wrappy aksiyonu yok', async () => {
-    await setWrappers([{ widget: 'MxButton', field: 'child' }]);
+  test('no Wrappy action on a non-widget constructor (EdgeInsets)', async () => {
+    await setWrappers([{ widget: 'Center', field: 'child' }]);
     const source = "Padding(padding: EdgeInsets.all(8), child: Text('x'))";
     const editor = await openDart(source);
 
     const onPadding = await wrappyActionTitlesAt(editor, 0);
-    assert.ok(onPadding.includes('WRAPPYTEST: MxButton'), 'Padding teklif edilmeli');
+    assert.ok(onPadding.includes('WRAPPYTEST: Center'), 'Padding should be offered');
 
     const onEdgeInsets = await wrappyActionTitlesAt(editor, source.indexOf('EdgeInsets'));
-    assert.deepEqual(onEdgeInsets, [], 'EdgeInsets teklif edilmemeli');
+    assert.deepEqual(onEdgeInsets, [], 'EdgeInsets should not be offered');
   });
 
-  test('imleç argümanların arasındayken (virgül sonrası) Wrappy aksiyonu yok', async () => {
-    await setWrappers([{ widget: 'MxButton', field: 'child' }]);
+  test('no Wrappy action when the cursor is between arguments (after a comma)', async () => {
+    await setWrappers([{ widget: 'Center', field: 'child' }]);
     const source = "Column(children: [Text('a'), Text('b')])";
     const editor = await openDart(source);
 
-    const offset = source.indexOf(', Text') + 1; // virgülden sonraki boşluk
+    const offset = source.indexOf(', Text') + 1; // whitespace after the comma
     const titles = await wrappyActionTitlesAt(editor, offset);
     assert.deepEqual(titles, []);
   });
 
-  test('bozuk entry atlanır, geçerli olan kalır (extension çökmesin)', async () => {
+  test('a malformed entry is skipped while a valid one survives (no crash)', async () => {
     await setWrappers([
-      { field: 'child' }, // geçersiz: widget/template yok
-      'string-entry', // geçersiz tip
-      { widget: 'MxButton', field: 'child' }, // geçerli
+      { field: 'child' }, // invalid: no widget/template
+      'string-entry', // invalid type
+      { widget: 'Center', field: 'child' }, // valid
     ]);
     const editor = await openDart("Text('hi')");
 
     const titles = await wrappyActionTitlesAt(editor, 1);
-    assert.deepEqual(titles, ['WRAPPYTEST: MxButton']);
+    assert.deepEqual(titles, ['WRAPPYTEST: Center']);
   });
 });

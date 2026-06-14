@@ -1,35 +1,35 @@
 /**
- * İmleçteki Flutter widget ifadesinin metin aralığını (span) bulan modül.
+ * Module that finds the text span of the Flutter widget expression under the cursor.
  *
- * Saf TypeScript — `vscode`'a bağımlı DEĞİLDİR; offset tabanlı çalışır, böylece
- * unit testlerden doğrudan çağrılabilir.
+ * Plain TypeScript — does NOT depend on `vscode`; it works on offsets so it can be
+ * called directly from unit tests.
  *
- * Yaklaşım (heuristik / bracket-matching): Dart AST'si yerine, metni tek geçişte
- * tarayıp string/yorumları atlayarak "widget invocation head"lerini (büyük harfle
- * başlayan `Identifier(...)`) toplar; imleci içeren en küçük (en içteki) aralığı
- * seçer. Vakaların ~%95'ini karşılar. İleride gerçek AST (Dart analyzer) ile
- * değiştirilebilmesi için `WidgetSpanFinder` arayüzü ardına soyutlanmıştır.
+ * Approach (heuristic / bracket-matching): instead of a Dart AST, it scans the text
+ * in a single pass, skipping strings/comments, and collects "widget invocation
+ * heads" (an uppercase-initial `Identifier(...)`); it then picks the head the cursor
+ * is on. Covers ~95% of cases. Abstracted behind the `WidgetSpanFinder` interface so
+ * it can later be swapped for a real AST (Dart analyzer).
  */
 
-/** Bulunan widget ifadesinin yarı-açık metin aralığı `[start, end)` ve metni. */
+/** The half-open text span `[start, end)` of the found widget expression, plus its text. */
 export interface WidgetSpan {
   readonly start: number;
   readonly end: number;
   readonly text: string;
 }
 
-/** Widget span tespit stratejisi (heuristik veya ileride AST tabanlı). */
+/** Widget span detection strategy (heuristic, or AST-based in the future). */
 export interface WidgetSpanFinder {
   /**
-   * @param text Tam doküman metni.
-   * @param offset İmlecin karakter offset'i.
-   * @param ignore Sarmalanmayacak (widget olmayan) constructor adları, örn. `EdgeInsets`.
-   * @returns İmlecin **adının üzerinde olduğu** widget aralığı, yoksa `undefined`.
+   * @param text The full document text.
+   * @param offset The cursor's character offset.
+   * @param ignore Non-widget constructor names that should not be wrapped, e.g. `EdgeInsets`.
+   * @returns The widget span whose **name** the cursor is on, or `undefined`.
    */
   find(text: string, offset: number, ignore?: ReadonlySet<string>): WidgetSpan | undefined;
 }
 
-// --- Karakter sınıfı yardımcıları ---------------------------------------------
+// --- Character-class helpers --------------------------------------------------
 
 function isIdentStart(c: string | undefined): boolean {
   return c !== undefined && /[A-Za-z_$]/.test(c);
@@ -44,15 +44,15 @@ function isWhitespace(c: string | undefined): boolean {
 }
 
 /**
- * Widget adı gibi mi görünüyor? (UpperCamelCase ya da `_PrivateWidget`).
- * Bu, `print(...)`, `setState(...)` gibi küçük harfli fonksiyon çağrılarını eler.
+ * Does this look like a widget name? (UpperCamelCase or `_PrivateWidget`.)
+ * This filters out lowercase function calls like `print(...)`, `setState(...)`.
  */
 function looksLikeWidgetName(text: string, start: number): boolean {
   const c = text[start];
   if (c >= 'A' && c <= 'Z') {
     return true;
   }
-  // _Private widget: alt çizgiden sonraki harf büyükse kabul.
+  // _Private widget: accepted if the letter after the underscore is uppercase.
   if (c === '_') {
     const next = text[start + 1];
     return next !== undefined && next >= 'A' && next <= 'Z';
@@ -60,16 +60,16 @@ function looksLikeWidgetName(text: string, start: number): boolean {
   return false;
 }
 
-// --- String / interpolation atlama --------------------------------------------
+// --- String / interpolation skipping ------------------------------------------
 
-/** `text[i]`'nin (bir tırnak) ham (raw) string mi başlattığını belirler. */
+/** Determines whether `text[i]` (a quote) starts a raw string. */
 function isRawStringStart(text: string, i: number): boolean {
   return text[i - 1] === 'r' && !isIdentPart(text[i - 2]);
 }
 
 /**
- * `text[start]`'taki tırnaktan başlayan string'i atlar (raw, üçlü tırnak, kaçış
- * ve `${...}` interpolasyonu dahil) ve string'ten SONRAKİ indeksi döner.
+ * Skips the string starting at the quote `text[start]` (handling raw, triple-quote,
+ * escapes and `${...}` interpolation) and returns the index AFTER the string.
  */
 function skipString(text: string, start: number, raw: boolean): number {
   const quote = text[start];
@@ -94,9 +94,9 @@ function skipString(text: string, start: number, raw: boolean): number {
 }
 
 /**
- * `${...}` interpolasyon gövdesini (kod modunda, iç içe süslü parantez ve
- * string'leri dikkate alarak) atlar; kapanan `}`'den SONRAKİ indeksi döner.
- * @param openBrace `{` karakterinin indeksi.
+ * Skips a `${...}` interpolation body (in code mode, accounting for nested braces
+ * and strings); returns the index AFTER the closing `}`.
+ * @param openBrace The index of the `{` character.
  */
 function skipInterpolation(text: string, openBrace: number): number {
   let depth = 0;
@@ -120,12 +120,12 @@ function skipInterpolation(text: string, openBrace: number): number {
   return text.length;
 }
 
-// --- Bracket eşleme -----------------------------------------------------------
+// --- Bracket matching ---------------------------------------------------------
 
 /**
- * `text[openParen]`'daki `(`'in eşleşen `)`'ini bulur; string, yorum ve iç içe
- * `()[]{}` gruplarını atlar.
- * @returns Eşleşen `)`'in indeksi, yoksa `undefined`.
+ * Finds the matching `)` for the `(` at `text[openParen]`, skipping strings,
+ * comments and nested `()[]{}` groups.
+ * @returns The index of the matching `)`, or `undefined`.
  */
 function findMatchingParen(text: string, openParen: number): number | undefined {
   const stack: string[] = [];
@@ -133,7 +133,7 @@ function findMatchingParen(text: string, openParen: number): number | undefined 
   while (i < text.length) {
     const c = text[i];
 
-    // Yorumları atla.
+    // Skip comments.
     if (c === '/' && text[i + 1] === '/') {
       const nl = text.indexOf('\n', i + 2);
       i = nl === -1 ? text.length : nl + 1;
@@ -145,7 +145,7 @@ function findMatchingParen(text: string, openParen: number): number | undefined 
       continue;
     }
 
-    // String'leri atla.
+    // Skip strings.
     if (c === "'" || c === '"') {
       i = skipString(text, i, isRawStringStart(text, i));
       continue;
@@ -168,7 +168,7 @@ function findMatchingParen(text: string, openParen: number): number | undefined 
   return undefined;
 }
 
-/** Dengeli `<...>` jenerik argüman bloğunu atlar; `>`'den SONRAKİ indeksi döner. */
+/** Skips a balanced `<...>` generic-argument block; returns the index AFTER the `>`. */
 function skipAngleBrackets(text: string, openAngle: number): number | undefined {
   let depth = 0;
   let i = openAngle;
@@ -182,7 +182,7 @@ function skipAngleBrackets(text: string, openAngle: number): number | undefined 
         return i + 1;
       }
     } else if (c === ';' || c === '{' || c === '}') {
-      // Jenerik argüman içinde olmaması gereken karakterler → bu bir karşılaştırma.
+      // Characters that should not appear inside generic arguments → this is a comparison.
       return undefined;
     }
     i++;
@@ -198,15 +198,15 @@ function skipWhitespace(text: string, i: number): number {
 }
 
 /**
- * `identEnd`'de biten bir identifier'ın bir "invocation head" olup olmadığını
- * kontrol eder: opsiyonel jenerik (`<...>`) ve adlandırılmış ctor (`.name`)
- * parçalarından sonra bir `(` geliyorsa onun indeksini döner.
- * @returns Açan `(`'in indeksi, yoksa `undefined`.
+ * Checks whether the identifier ending at `identEnd` is an "invocation head":
+ * if a `(` follows the optional generics (`<...>`) and named-constructor (`.name`)
+ * parts, returns its index.
+ * @returns The index of the opening `(`, or `undefined`.
  */
 function invocationOpenParen(text: string, identEnd: number): number | undefined {
   let i = skipWhitespace(text, identEnd);
 
-  // Type üzerindeki jenerikler: Foo<int>.bar(...)
+  // Generics on the type: Foo<int>.bar(...)
   if (text[i] === '<') {
     const after = skipAngleBrackets(text, i);
     if (after === undefined) {
@@ -215,7 +215,7 @@ function invocationOpenParen(text: string, identEnd: number): number | undefined
     i = skipWhitespace(text, after);
   }
 
-  // Adlandırılmış ctor / member zinciri: .name, .name<...> ...
+  // Named ctor / member chain: .name, .name<...> ...
   while (text[i] === '.' && isIdentStart(text[i + 1])) {
     i++;
     while (isIdentPart(text[i])) {
@@ -234,7 +234,7 @@ function invocationOpenParen(text: string, identEnd: number): number | undefined
   return text[i] === '(' ? i : undefined;
 }
 
-/** İlk önemli (boşluk olmayan) önceki karakter. */
+/** The first significant (non-whitespace) preceding character. */
 function prevNonWhitespaceChar(text: string, idx: number): string | undefined {
   let i = idx - 1;
   while (i >= 0 && isWhitespace(text[i])) {
@@ -244,17 +244,17 @@ function prevNonWhitespaceChar(text: string, idx: number): string | undefined {
 }
 
 interface InvocationHead {
-  /** Baş identifier'ın (type adı) başlangıç offset'i. */
+  /** Start offset of the head identifier (the type name). */
   readonly identStart: number;
-  /** Çağrının açan `(` offset'i. `[identStart, openParen]` "head" bölgesidir. */
+  /** Offset of the call's opening `(`. `[identStart, openParen]` is the "head" region. */
   readonly openParen: number;
-  /** Baş identifier (type adı), örn. `MxButton`. Ignore kontrolü için. */
+  /** The head identifier (type name), e.g. `Center`. Used for the ignore check. */
   readonly name: string;
 }
 
 /**
- * Metni tek geçişte tarayarak (string/yorum atlanarak) tüm widget invocation
- * head'lerini toplar.
+ * Scans the text in a single pass (skipping strings/comments) and collects all
+ * widget invocation heads.
  */
 function collectHeads(text: string): InvocationHead[] {
   const heads: InvocationHead[] = [];
@@ -285,7 +285,7 @@ function collectHeads(text: string): InvocationHead[] {
       }
       const end = i;
 
-      // Member erişimi (`.name`) bir baş değildir; type adından başlamalıyız.
+      // Member access (`.name`) is not a head; we must start from the type name.
       const precededByDot = prevNonWhitespaceChar(text, start) === '.';
       if (!precededByDot && looksLikeWidgetName(text, start)) {
         const openParen = invocationOpenParen(text, end);
@@ -302,7 +302,7 @@ function collectHeads(text: string): InvocationHead[] {
 }
 
 /**
- * Heuristik (AST'siz) widget span tespiti.
+ * Heuristic (AST-free) widget span detection.
  */
 export class HeuristicWidgetSpanFinder implements WidgetSpanFinder {
   public find(text: string, offset: number, ignore?: ReadonlySet<string>): WidgetSpan | undefined {
@@ -310,14 +310,14 @@ export class HeuristicWidgetSpanFinder implements WidgetSpanFinder {
     let bestHeadLength = Number.POSITIVE_INFINITY;
 
     for (const head of collectHeads(text)) {
-      // Sadece imleç widget'ın "head"i (ad + jenerik + named-ctor, açan `(`'e
-      // kadar) üzerindeyse teklif et. Böylece argümanların arasında/boşlukta
-      // ya da çevreleyen başka bir ifadenin içinde olunca aksiyon üretilmez.
+      // Only offer when the cursor is on the widget's "head" (name + generics +
+      // named-ctor, up to the opening `(`). This avoids producing an action when
+      // the cursor is between arguments / in whitespace / inside another expression.
       if (offset < head.identStart || offset > head.openParen) {
         continue;
       }
 
-      // Widget olmayan, bilinen constructor'ları (EdgeInsets, TextStyle, ...) atla.
+      // Skip known non-widget constructors (EdgeInsets, TextStyle, ...).
       if (ignore?.has(head.name)) {
         continue;
       }
@@ -329,7 +329,7 @@ export class HeuristicWidgetSpanFinder implements WidgetSpanFinder {
       const start = head.identStart;
       const end = close + 1;
 
-      // Head bölgeleri çakışmaz ama güvenlik için en içteki (en kısa) head'i seç.
+      // Head regions do not overlap, but pick the innermost (shortest) head to be safe.
       const headLength = head.openParen - start;
       if (headLength < bestHeadLength) {
         bestHeadLength = headLength;

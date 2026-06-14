@@ -77,57 +77,57 @@
         "wrappy.titlePrefix": {
           "type": "string",
           "default": "Wrap with ",
-          "markdownDescription": "Quick-fix menüsünde sarmalayıcı etiketlerinin başına eklenen önek (örn. `Wrap with MxButton`)."
+          "markdownDescription": "Prefix added before wrapper labels in the quick-fix menu (e.g. `Wrap with Center`)."
         },
         "wrappy.formatAfterWrap": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Sarmalama uygulandıktan sonra \"Format Document\" tetiklensin mi? (Dart formatter girintiyi ve trailing comma'yı düzenler.)"
+          "markdownDescription": "Trigger \"Format Document\" after a wrap is applied? (The Dart formatter fixes indentation and trailing commas.) Skipped when the wrap has a tabstop."
         },
         "wrappy.ignoreWidgets": {
           "type": "array",
           "items": { "type": "string" },
           "default": [],
-          "markdownDescription": "İmleç bunların üzerindeyken wrap teklif edilmez. Yaygın widget-olmayan tipler (`EdgeInsets`, `TextStyle`, `Duration`, `Color`, `BoxDecoration` …) zaten yerleşik olarak yok sayılır; buraya kendi tiplerinizi eklersiniz."
+          "markdownDescription": "Wrap is not offered when the cursor is on one of these. Common non-widget types (`EdgeInsets`, `TextStyle`, `Duration`, `Color`, `BoxDecoration` …) are already ignored by default; add your own types here."
         },
         "wrappy.wrappers": {
           "type": "array",
           "default": [],
-          "markdownDescription": "İmleçteki widget'ı sarmalamak için kullanılabilecek sarmalayıcı tanımları. Her tanım ya structured alanlarla (`widget`/`field`/`fieldType`) ya da ham bir `template` ile verilir.",
+          "markdownDescription": "Wrapper definitions usable to wrap the widget under the cursor. Each definition is given either with structured fields (`widget`/`field`/`fieldType`) or with a raw `template`.",
           "items": {
             "type": "object",
             "properties": {
               "widget": {
                 "type": "string",
-                "description": "Sarmalayıcı widget adı, örn. \"MxButton\". Named constructor için nokta kullanın: \"MxButton.icon\". 'template' verilmediyse zorunlu."
+                "description": "Wrapper widget name, e.g. \"Center\". For a named constructor use a dot: \"Text.rich\". Required when no 'template' is given."
               },
               "field": {
                 "type": "string",
                 "default": "child",
-                "description": "Mevcut widget'ın yerleşeceği hedef alan, örn. \"child\", \"body\", \"builder\"."
+                "description": "Target field the existing widget is placed in, e.g. \"child\", \"body\", \"builder\"."
               },
               "fieldType": {
                 "type": "string",
                 "enum": ["widget", "builder"],
                 "default": "widget",
-                "description": "Hedef alanın bir widget mı yoksa builder fonksiyonu mu beklediği."
+                "description": "Whether the target field expects a widget or a builder function."
               },
               "builderSignature": {
                 "type": "string",
                 "default": "(context)",
-                "description": "fieldType 'builder' iken kullanılacak imza, örn. \"(context)\", \"(context, constraints)\"."
+                "description": "Signature used when fieldType is 'builder', e.g. \"(context)\", \"(context, constraints)\", \"(context, index)\"."
               },
               "snippetSuffix": {
                 "type": "string",
-                "description": "Hedef alandan sonra eklenecek ek argümanlar, örn. \"onTap: $1\". Tabstop ($1, $0) içerebilir."
+                "description": "Extra arguments appended after the target field, e.g. \"onTap: $1\". May contain tabstops ($1, $0)."
               },
               "template": {
                 "type": "string",
-                "markdownDescription": "Ham snippet template. Verilirse structured alanların yerine kullanılır ve `$WIDGET$` placeholder'ını içermelidir."
+                "markdownDescription": "Raw snippet template. When given it is used instead of the structured fields and must contain the `$WIDGET$` placeholder."
               },
               "label": {
                 "type": "string",
-                "description": "Menüde gösterilecek özel etiket (yoksa widget adından üretilir)."
+                "description": "Custom label shown in the menu (derived from the widget name when omitted)."
               }
             },
             "additionalProperties": false

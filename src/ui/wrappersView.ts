@@ -13,14 +13,14 @@ function targetOf(scope: ScopeKey): vscode.ConfigurationTarget {
     : vscode.ConfigurationTarget.Global;
 }
 
-/** Webview'a gönderilen durum. */
+/** State sent to the webview. */
 interface ViewState {
   hasWorkspace: boolean;
   workspace: RawWrapperConfig[];
   user: RawWrapperConfig[];
 }
 
-/** Webview'dan gelen mesajlar. */
+/** Messages coming from the webview. */
 type InboundMessage =
   | { type: 'ready' }
   | { type: 'save'; scope: ScopeKey; index: number | null; raw: RawWrapperConfig }
@@ -28,9 +28,9 @@ type InboundMessage =
   | { type: 'openJson'; scope: ScopeKey };
 
 /**
- * Activity Bar'daki "Wrappers" panelini bir form + liste olarak render eden
- * webview provider'ı. Sarmalayıcıları doğrudan buradan ekle/düzenle/sil; değişiklik
- * `settings.json`'a yazılır.
+ * Webview provider that renders the "Wrappers" panel in the Activity Bar as a form
+ * plus a list. Add/edit/delete wrappers directly here; changes are written to
+ * `settings.json`.
  */
 export class WrappersWebviewProvider implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
@@ -45,7 +45,7 @@ export class WrappersWebviewProvider implements vscode.WebviewViewProvider {
     view.webview.onDidReceiveMessage((msg: InboundMessage) => this.onMessage(msg));
   }
 
-  /** Config değişince paneli güncel durumla yenile. */
+  /** Refresh the panel with the current state when the config changes. */
   public refresh(): void {
     if (this.view) {
       void this.view.webview.postMessage({ type: 'state', state: this.state() });
@@ -83,7 +83,7 @@ export class WrappersWebviewProvider implements vscode.WebviewViewProvider {
         const clean = sanitize(msg.raw);
         if (!buildTemplate(clean)) {
           void vscode.window.showErrorMessage(
-            "Wrappy: Geçersiz sarmalayıcı — 'widget' ya da '$WIDGET$' içeren 'template' gerekli.",
+            "Wrappy: Invalid wrapper — a 'widget' or a 'template' containing '$WIDGET$' is required.",
           );
           return;
         }
@@ -105,15 +105,15 @@ export class WrappersWebviewProvider implements vscode.WebviewViewProvider {
       `style-src ${webview.cspSource} 'unsafe-inline'`,
       `script-src 'nonce-${nonce}'`,
     ].join('; ');
-    // %PH_TEMPLATE% örnek metni: `${...}` içerdiği için fonksiyonla enjekte edilir
-    // (template literal'da interpolasyon, replace'te ise `$` özel desen sorunlarından kaçınmak için).
+    // The %PH_TEMPLATE% example contains `${...}`, so it is injected via a function
+    // (to avoid template-literal interpolation and `$` special-pattern issues in replace).
     return WEBVIEW_HTML.replace(/%CSP%/g, () => csp)
       .replace(/%NONCE%/g, () => nonce)
-      .replace(/%PH_TEMPLATE%/g, () => 'MxPadding.${1:md}(\\n  child: $WIDGET$,\\n)');
+      .replace(/%PH_TEMPLATE%/g, () => 'Padding(\\n  padding: const EdgeInsets.all(${1:8}),\\n  child: $WIDGET$,\\n)');
   }
 }
 
-/** Boş alanları atıp yalnızca anlamlı alanları bırakır. */
+/** Drops empty fields and keeps only the meaningful ones. */
 function sanitize(raw: RawWrapperConfig): RawWrapperConfig {
   const out: RawWrapperConfig = {};
   const widget = raw.widget?.trim();
@@ -157,7 +157,7 @@ function makeNonce(): string {
 }
 
 const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="%CSP%" />
@@ -196,20 +196,20 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
 </style>
 </head>
 <body>
-  <h2 id="form-title">Yeni Sarmalayıcı</h2>
+  <h2 id="form-title">New Wrapper</h2>
 
   <div class="row">
-    <label>Widget adı <span class="req">*</span> <span class="hint">— ham template yoksa zorunlu; named ctor: MxButton.icon</span></label>
-    <input id="widget" placeholder="örn. MxButton" />
+    <label>Widget name <span class="req">*</span> <span class="hint">— required unless a raw template is given; named ctor: Text.rich</span></label>
+    <input id="widget" placeholder="e.g. Center" />
   </div>
 
   <div class="row">
-    <label>Alan adı <span class="hint">— opsiyonel · varsayılan: child</span></label>
+    <label>Field name <span class="hint">— optional · default: child</span></label>
     <input id="field" placeholder="child" />
   </div>
 
   <div class="row">
-    <label>Alan tipi <span class="hint">— widget / builder</span></label>
+    <label>Field type <span class="hint">— widget / builder</span></label>
     <select id="fieldType">
       <option value="widget">widget — child: &lt;widget&gt;</option>
       <option value="builder">builder — (context) =&gt; &lt;widget&gt;</option>
@@ -217,27 +217,27 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
   </div>
 
   <div class="row group" id="builderRow">
-    <label>Builder imzası <span class="hint">— opsiyonel · varsayılan: (context)</span></label>
+    <label>Builder signature <span class="hint">— optional · default: (context) · e.g. (context, constraints), (context, index)</span></label>
     <input id="builderSignature" placeholder="(context)" />
   </div>
 
   <div class="row">
-    <label>Ek argümanlar <span class="hint">— opsiyonel · tabstop olabilir, örn. onTap: $1</span></label>
+    <label>Extra arguments <span class="hint">— optional · may contain a tabstop, e.g. onTap: $1</span></label>
     <input id="snippetSuffix" placeholder="onTap: $1" />
   </div>
 
   <div class="row">
-    <label>Ham template <span class="hint">— opsiyonel · $WIDGET$ içermeli · diğer alanları ezer</span></label>
+    <label>Raw template <span class="hint">— optional · must contain $WIDGET$ · overrides the other fields</span></label>
     <textarea id="template" placeholder="%PH_TEMPLATE%"></textarea>
   </div>
 
   <div class="row">
-    <label>Etiket <span class="hint">— opsiyonel · menüde görünecek ad</span></label>
-    <input id="label" placeholder="(widget adından üretilir)" />
+    <label>Label <span class="hint">— optional · name shown in the menu</span></label>
+    <input id="label" placeholder="(derived from the widget name)" />
   </div>
 
   <div class="row">
-    <label>Kapsam <span class="hint">— nereye kaydedilsin</span></label>
+    <label>Scope <span class="hint">— where to save</span></label>
     <select id="scope">
       <option value="workspace">Workspace (.vscode/settings.json)</option>
       <option value="user">User (global settings.json)</option>
@@ -245,17 +245,17 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
   </div>
 
   <div class="row">
-    <label>Önizleme</label>
+    <label>Preview</label>
     <pre class="preview" id="preview"></pre>
   </div>
 
   <div class="btns">
-    <button id="save">Kaydet</button>
-    <button id="reset" class="secondary">Temizle</button>
-    <button id="openJson" class="secondary">JSON'u Aç</button>
+    <button id="save">Save</button>
+    <button id="reset" class="secondary">Clear</button>
+    <button id="openJson" class="secondary">Open JSON</button>
   </div>
 
-  <h2>Tanımlı Sarmalayıcılar</h2>
+  <h2>Defined Wrappers</h2>
   <ul class="list" id="list"></ul>
 
 <script nonce="%NONCE%">
@@ -281,9 +281,9 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
 
   function previewOf(raw) {
     var tpl = (raw.template || '').trim();
-    if (tpl) { return tpl.indexOf('$WIDGET$') >= 0 ? tpl : '⚠️ template $WIDGET$ içermeli'; }
+    if (tpl) { return tpl.indexOf('$WIDGET$') >= 0 ? tpl : '⚠️ template must contain $WIDGET$'; }
     var widget = (raw.widget || '').trim();
-    if (!widget) { return '⚠️ widget ya da template gerekli'; }
+    if (!widget) { return '⚠️ widget or template required'; }
     var field = (raw.field || '').trim() || 'child';
     var ft = raw.fieldType === 'builder' ? 'builder' : 'widget';
     var suffix = (raw.snippetSuffix || '').trim();
@@ -306,7 +306,7 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
     if (raw.label && raw.label.trim()) { return raw.label.trim(); }
     if (raw.widget && raw.widget.trim()) { return raw.widget.trim(); }
     if (raw.template) { var m = raw.template.match(/^\s*([A-Za-z_$][\w$.]*)/); if (m) { return m[1]; } }
-    return '(geçersiz)';
+    return '(invalid)';
   }
 
   function loadIntoForm(raw, scope, index) {
@@ -319,7 +319,7 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
     els.template.value = raw.template || '';
     els.label.value = raw.label || '';
     els.scope.value = scope;
-    els.formTitle.textContent = 'Düzenle: ' + labelOf(raw);
+    els.formTitle.textContent = 'Edit: ' + labelOf(raw);
     updatePreview();
     window.scrollTo(0, 0);
   }
@@ -328,7 +328,7 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
     editing = null;
     els.widget.value = ''; els.field.value = ''; els.fieldType.value = 'widget';
     els.builderSignature.value = ''; els.snippetSuffix.value = ''; els.template.value = ''; els.label.value = '';
-    els.formTitle.textContent = 'Yeni Sarmalayıcı';
+    els.formTitle.textContent = 'New Wrapper';
     updatePreview();
   }
 
@@ -348,9 +348,9 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
         top.appendChild(name); top.appendChild(sc);
         var code = document.createElement('code'); code.textContent = previewOf(raw);
         var btns = document.createElement('div'); btns.className = 'item-btns';
-        var edit = document.createElement('button'); edit.className = 'secondary'; edit.textContent = 'Düzenle';
+        var edit = document.createElement('button'); edit.className = 'secondary'; edit.textContent = 'Edit';
         edit.addEventListener('click', function(){ loadIntoForm(raw, scope, index); });
-        var del = document.createElement('button'); del.className = 'secondary'; del.textContent = 'Sil';
+        var del = document.createElement('button'); del.className = 'secondary'; del.textContent = 'Delete';
         del.addEventListener('click', function(){ vscode.postMessage({ type: 'delete', scope: scope, index: index }); });
         btns.appendChild(edit); btns.appendChild(del);
         li.appendChild(top); li.appendChild(code); li.appendChild(btns);
@@ -359,7 +359,7 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
     });
     if (total === 0) {
       var empty = document.createElement('li'); empty.className = 'empty';
-      empty.textContent = 'Henüz tanımlı sarmalayıcı yok.';
+      empty.textContent = 'No wrappers defined yet.';
       ul.appendChild(empty);
     }
   }
@@ -369,7 +369,7 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
     var wsOpt = els.scope.querySelector('option[value="workspace"]');
     if (wsOpt) { wsOpt.disabled = !s.hasWorkspace; }
     if (!s.hasWorkspace && els.scope.value === 'workspace') { els.scope.value = 'user'; }
-    // Düzenlenen entry artık yoksa formu sıfırla.
+    // Reset the form if the entry being edited no longer exists.
     if (editing) {
       var arr = editing.scope === 'workspace' ? s.workspace : s.user;
       if (editing.index >= arr.length) { resetForm(); }

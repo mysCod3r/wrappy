@@ -14,7 +14,7 @@ import { WrappersWebviewProvider, WRAPPERS_VIEW_ID } from './ui/wrappersView';
 
 const OUTPUT_CHANNEL_NAME = 'Wrappy';
 
-/** Code action provider'ın register edileceği diller. */
+/** Languages the code action provider is registered for. */
 const SUPPORTED_LANGUAGES: vscode.DocumentSelector = [{ language: 'dart', scheme: 'file' }];
 
 let outputChannel: vscode.OutputChannel | undefined;
@@ -29,14 +29,14 @@ export function getOutputChannel(): vscode.OutputChannel {
   return outputChannel;
 }
 
-/** Config'i okur ve özetini output channel'a yazar (uyarılarla birlikte). */
+/** Reads the config and writes a summary (with warnings) to the output channel. */
 function logConfig(channel: vscode.OutputChannel): void {
   const config = readConfig(undefined, (warning) => {
     const where = warning.index >= 0 ? `wrappers[${warning.index}]` : 'wrappers';
-    channel.appendLine(`[wrappy] config uyarısı: ${where}: ${warning.message}`);
+    channel.appendLine(`[wrappy] config warning: ${where}: ${warning.message}`);
   });
   channel.appendLine(
-    `[wrappy] config yüklendi: ${config.wrappers.length} sarmalayıcı, ` +
+    `[wrappy] config loaded: ${config.wrappers.length} wrapper(s), ` +
       `titlePrefix="${config.titlePrefix}", formatAfterWrap=${config.formatAfterWrap}`,
   );
   for (const wrapper of config.wrappers) {
@@ -67,7 +67,7 @@ export function activate(context: vscode.ExtensionContext): void {
     ),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration(CONFIG_SECTION)) {
-        channel.appendLine('[wrappy] config değişti, yeniden yükleniyor');
+        channel.appendLine('[wrappy] config changed, reloading');
         logConfig(channel);
         wrappersView.refresh();
       }

@@ -5,10 +5,10 @@ import { buildLabel, buildTemplate } from '../config/templateBuilder';
 export const ADD_WRAPPER_COMMAND_ID = 'wrappy.addWrapper';
 export const MANAGE_WRAPPERS_COMMAND_ID = 'wrappy.manageWrappers';
 
-/** Widget adı: tek tanımlayıcı ya da named constructor (örn. `MxButton`, `MxButton.icon`). */
+/** Widget name: a single identifier or a named constructor (e.g. `Center`, `Text.rich`). */
 const WIDGET_NAME_RE = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)?$/;
 
-/** Bir sarmalayıcının hangi settings kapsamında (scope) yaşadığı. */
+/** Which settings scope a wrapper lives in. */
 interface ScopedEntry {
   readonly raw: RawWrapperConfig;
   readonly target: vscode.ConfigurationTarget;
@@ -16,7 +16,7 @@ interface ScopedEntry {
   readonly index: number;
 }
 
-/** Belirli bir scope'taki ham wrappers dizisini döner (merge edilmemiş). */
+/** Returns the raw wrappers array for a given scope (not merged). */
 export function scopedWrappers(target: vscode.ConfigurationTarget): RawWrapperConfig[] {
   const inspect = vscode.workspace
     .getConfiguration(CONFIG_SECTION)
@@ -28,7 +28,7 @@ export function scopedWrappers(target: vscode.ConfigurationTarget): RawWrapperCo
   return Array.isArray(value) ? [...value] : [];
 }
 
-/** Hedef scope'u sorar. Workspace yoksa doğrudan User (Global) döner. */
+/** Asks for the target scope. Returns User (Global) directly when there is no workspace. */
 async function pickScope(): Promise<vscode.ConfigurationTarget | undefined> {
   if (!vscode.workspace.workspaceFolders?.length) {
     return vscode.ConfigurationTarget.Global;
@@ -37,34 +37,34 @@ async function pickScope(): Promise<vscode.ConfigurationTarget | undefined> {
     [
       {
         label: 'Workspace',
-        description: '.vscode/settings.json — yalnızca bu proje',
+        description: '.vscode/settings.json — this project only',
         target: vscode.ConfigurationTarget.Workspace,
       },
       {
         label: 'User',
-        description: 'global settings.json — tüm projeler',
+        description: 'global settings.json — all projects',
         target: vscode.ConfigurationTarget.Global,
       },
     ],
-    { title: 'Wrappy: Nereye kaydedilsin?', placeHolder: 'Kapsam seçin', ignoreFocusOut: true },
+    { title: 'Wrappy: Where to save?', placeHolder: 'Pick a scope', ignoreFocusOut: true },
   );
   return pick?.target;
 }
 
 /**
- * "Wrappy: Add Wrapper" — adım adım sihirbazla yeni bir sarmalayıcı tanımlar ve
- * seçilen kapsamdaki `wrappy.wrappers` dizisine ekler.
+ * "Wrappy: Add Wrapper" — defines a new wrapper through a step-by-step wizard and
+ * appends it to the `wrappy.wrappers` array in the chosen scope.
  */
 export async function addWrapperCommand(): Promise<void> {
   const widget = await vscode.window.showInputBox({
-    title: 'Wrappy: Yeni sarmalayıcı — Widget adı',
-    prompt: 'Sarmalayıcı widget adı (named constructor olabilir)',
-    placeHolder: 'örn. MxButton veya MxButton.icon',
+    title: 'Wrappy: New wrapper — Widget name',
+    prompt: 'Wrapper widget name (a named constructor is allowed)',
+    placeHolder: 'e.g. Center or Text.rich',
     ignoreFocusOut: true,
     validateInput: (v) =>
       WIDGET_NAME_RE.test(v.trim())
         ? undefined
-        : 'Geçerli bir widget adı girin (örn. MxButton veya MxButton.icon)',
+        : 'Enter a valid widget name (e.g. Center or Text.rich)',
   });
   if (!widget) {
     return;
@@ -72,16 +72,16 @@ export async function addWrapperCommand(): Promise<void> {
 
   const typePick = await vscode.window.showQuickPick(
     [
-      { label: 'widget', description: 'child: <widget>', detail: 'Alan doğrudan bir widget alır' },
+      { label: 'widget', description: 'child: <widget>', detail: 'The field takes a widget directly' },
       {
         label: 'builder',
         description: 'builder: (context) => <widget>',
-        detail: 'Alan bir builder fonksiyonu alır',
+        detail: 'The field takes a builder function',
       },
     ],
     {
-      title: 'Wrappy: Alan tipi',
-      placeHolder: 'Hedef alan ne bekliyor?',
+      title: 'Wrappy: Field type',
+      placeHolder: 'What does the target field expect?',
       ignoreFocusOut: true,
     },
   );
@@ -91,11 +91,11 @@ export async function addWrapperCommand(): Promise<void> {
   const fieldType = typePick.label as FieldType;
 
   const field = await vscode.window.showInputBox({
-    title: 'Wrappy: Hedef alan adı',
-    prompt: 'Mevcut widget bu alana yerleşecek',
+    title: 'Wrappy: Target field name',
+    prompt: 'The existing widget will be placed in this field',
     value: fieldType === 'builder' ? 'builder' : 'child',
     ignoreFocusOut: true,
-    validateInput: (v) => (v.trim() ? undefined : 'Alan adı boş olamaz'),
+    validateInput: (v) => (v.trim() ? undefined : 'Field name cannot be empty'),
   });
   if (!field) {
     return;
@@ -104,12 +104,12 @@ export async function addWrapperCommand(): Promise<void> {
   let builderSignature: string | undefined;
   if (fieldType === 'builder') {
     builderSignature = await vscode.window.showInputBox({
-      title: 'Wrappy: Builder imzası',
-      prompt: 'Builder fonksiyonunun parametreleri',
+      title: 'Wrappy: Builder signature',
+      prompt: 'Parameters of the builder function',
       value: '(context)',
-      placeHolder: 'örn. (context) veya (context, constraints)',
+      placeHolder: 'e.g. (context) or (context, constraints) or (context, index)',
       ignoreFocusOut: true,
-      validateInput: (v) => (v.trim() ? undefined : 'İmza boş olamaz'),
+      validateInput: (v) => (v.trim() ? undefined : 'Signature cannot be empty'),
     });
     if (builderSignature === undefined) {
       return;
@@ -117,13 +117,13 @@ export async function addWrapperCommand(): Promise<void> {
   }
 
   const snippetSuffix = await vscode.window.showInputBox({
-    title: 'Wrappy: Ek argümanlar (opsiyonel)',
-    prompt: 'Hedef alandan sonra eklenecek argümanlar; tabstop ($1) içerebilir',
-    placeHolder: 'örn. onTap: $1 — boş bırakabilirsiniz',
+    title: 'Wrappy: Extra arguments (optional)',
+    prompt: 'Arguments appended after the target field; may contain a tabstop ($1)',
+    placeHolder: 'e.g. onTap: $1 — can be left empty',
     ignoreFocusOut: true,
   });
   if (snippetSuffix === undefined) {
-    return; // iptal (boş string ise "suffix yok" demektir, kabul edilir)
+    return; // cancelled (an empty string means "no suffix", which is accepted)
   }
 
   const target = await pickScope();
@@ -148,13 +148,13 @@ export async function addWrapperCommand(): Promise<void> {
     .update(CONFIG_KEYS.wrappers, [...existing, raw], target);
 
   void vscode.window.showInformationMessage(
-    `Wrappy: "${raw.widget}" sarmalayıcısı eklendi → ${buildTemplate(raw)}`,
+    `Wrappy: added wrapper "${raw.widget}" → ${buildTemplate(raw)}`,
   );
 }
 
 /**
- * "Wrappy: Manage Wrappers" — tanımlı sarmalayıcıları (her iki scope'tan) listeler;
- * seçileni siler. Hiç yoksa ekleme akışına yönlendirir.
+ * "Wrappy: Manage Wrappers" — lists the defined wrappers (from both scopes) and
+ * deletes the selected one. Redirects to the add flow when there are none.
  */
 export async function manageWrappersCommand(): Promise<void> {
   const entries: ScopedEntry[] = [
@@ -174,25 +174,25 @@ export async function manageWrappersCommand(): Promise<void> {
 
   if (entries.length === 0) {
     const choice = await vscode.window.showInformationMessage(
-      'Wrappy: Henüz tanımlı sarmalayıcı yok.',
-      'Ekle',
+      'Wrappy: No wrappers defined yet.',
+      'Add',
     );
-    if (choice === 'Ekle') {
+    if (choice === 'Add') {
       await addWrapperCommand();
     }
     return;
   }
 
   const items = entries.map((entry) => ({
-    label: buildLabel(entry.raw) ?? '(geçersiz)',
+    label: buildLabel(entry.raw) ?? '(invalid)',
     description: entry.scopeLabel,
-    detail: buildTemplate(entry.raw) ?? '⚠️ geçersiz entry',
+    detail: buildTemplate(entry.raw) ?? '⚠️ invalid entry',
     entry,
   }));
 
   const picked = await vscode.window.showQuickPick(items, {
-    title: 'Wrappy: Sarmalayıcıları Yönet',
-    placeHolder: 'Silmek için bir sarmalayıcı seçin (Esc: iptal)',
+    title: 'Wrappy: Manage Wrappers',
+    placeHolder: 'Pick a wrapper to delete (Esc: cancel)',
     ignoreFocusOut: true,
   });
   if (!picked) {
@@ -200,19 +200,19 @@ export async function manageWrappersCommand(): Promise<void> {
   }
 
   const confirm = await vscode.window.showWarningMessage(
-    `"${picked.label}" (${picked.entry.scopeLabel}) silinsin mi?`,
+    `Delete "${picked.label}" (${picked.entry.scopeLabel})?`,
     { modal: true },
-    'Sil',
+    'Delete',
   );
-  if (confirm !== 'Sil') {
+  if (confirm !== 'Delete') {
     return;
   }
 
   await deleteWrapperEntry(picked.entry.target, picked.entry.index);
-  void vscode.window.showInformationMessage(`Wrappy: "${picked.label}" silindi.`);
+  void vscode.window.showInformationMessage(`Wrappy: deleted "${picked.label}".`);
 }
 
-/** Verilen scope'taki wrappers dizisini yazar (boşsa ayarı siler). */
+/** Writes the wrappers array for a given scope (removes the setting when empty). */
 export async function writeScopedWrappers(
   target: vscode.ConfigurationTarget,
   wrappers: RawWrapperConfig[],
@@ -222,7 +222,7 @@ export async function writeScopedWrappers(
     .update(CONFIG_KEYS.wrappers, wrappers.length ? wrappers : undefined, target);
 }
 
-/** Verilen scope'taki indexteki sarmalayıcıyı siler (onay sormadan). */
+/** Deletes the wrapper at index in the given scope (without confirmation). */
 export async function deleteWrapperEntry(
   target: vscode.ConfigurationTarget,
   index: number,

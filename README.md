@@ -5,170 +5,172 @@
 <h1 align="center">Wrappy — Wrap with Widget</h1>
 
 <p align="center">
-  Flutter/Dart için <b>özelleştirilebilir</b> "Wrap with widget" code action'ları.
+  <b>Customizable</b> "Wrap with widget" code actions for Flutter/Dart.
 </p>
 
 ---
 
-Dart/Flutter eklentisinin sunduğu **"Wrap with Column / Container / Center"** quick-fix'leri
-analysis server'a gömülüdür ve **genişletilemez**. Büyük projeler ise kendi tasarım sistemlerini
-kullanır (`MxButton`, `MxLayout`, `MxListTile` …). Wrappy, cmd+. (Quick Fix) menüsüne **kendi
-tanımladığın sarmalayıcıları** ekler:
+The Dart/Flutter extension's **"Wrap with Column / Container / Center"** quick fixes are baked
+into the analysis server and **cannot be extended**. Wrappy adds **your own wrappers** to the
+cmd+. (Quick Fix) menu — standard widgets the built-in list doesn't cover, or your design
+system's widgets:
 
 ```dart
-// İmleç Text'in üzerinde → cmd+. → "Wrap with MxButton"
-Text('Merhaba')
+// Cursor on Text → cmd+. → "Wrap with InkWell"
+Text('Hello')
 
-// Sonuç:
-MxButton(
-  child: Text('Merhaba'),
-  onTap: ▮,            // ← imleç buraya (tabstop)
+// Result:
+InkWell(
+  child: Text('Hello'),
+  onTap: ▮,            // ← cursor here (tabstop)
 )
 ```
 
-## Özellikler
+## Features
 
-- 🧩 **Kendi widget'larınla sarmala** — config'te tanımladığın her widget cmd+. menüsünde.
-- 🎯 **Widget alanı _veya_ builder alanı** — `MxButton(child: …)` ya da `MxLayout(builder: (context) => …)`.
-- ⌨️ **Tabstop'lar** — `onTap: $1` gibi alanları sarmalamadan hemen sonra doldur (Tab ile gez).
-- 🧠 **Akıllı tespit** — imleçteki widget'ın sınırlarını AST'siz, hızlı bir sezgisel ile bulur
-  (string/yorum/generic/named-constructor farkındalığıyla); en içteki widget'ı seçer.
-- 🎨 **Otomatik format** — sarmalama sonrası "Format Document" tetiklenir, kod düzgün girintilenir.
-- 🛡️ **Dayanıklı** — bozuk config entry'leri sessizce atlanır, eklenti çökmez.
+- 🧩 **Wrap with your own widgets** — every widget you define in config shows up in the cmd+. menu.
+- 🎯 **Widget field _or_ builder field** — `Center(child: …)` or `LayoutBuilder(builder: (context, constraints) => …)`.
+- ⌨️ **Tabstops** — fill fields like `onTap: $1` right after wrapping (Tab to move between them).
+- 🧠 **Smart detection** — finds the bounds of the widget under the cursor with a fast, AST-free
+  heuristic (aware of strings / comments / generics / named constructors); picks the innermost widget.
+- 🎨 **Auto-format** — triggers "Format Document" after wrapping so the code is properly indented.
+- 🛡️ **Resilient** — malformed config entries are skipped silently; the extension never crashes.
 
-## Kurulum
+## Install
 
-> Henüz Marketplace'te değil. `.vsix` ile yerel kurulum:
+> Not on the Marketplace yet. Local install via `.vsix`:
 
 ```bash
 npm install
-npm run vsix          # wrappy-0.0.1.vsix üretir
+npm run vsix          # produces wrappy-0.0.1.vsix
 code --install-extension wrappy-0.0.1.vsix
 ```
 
-## Sarmalayıcı ekleme / yönetme
+## Adding / managing wrappers
 
-Üç yol var:
+Three ways:
 
-- **Side panel (Activity Bar → Wrappy) — önerilen:** Tüm sarmalayıcıları **form** üzerinden yönet.
-  Her alan ayrı bir text input (zorunlu/opsiyonel etiketli), `widget`/`builder` seçimi, **canlı
-  önizleme**, kapsam (Workspace/User) seçimi. Listeden **Düzenle**/**Sil**, formdan **Kaydet**.
-  Değişiklikler doğrudan `settings.json`'a yazılır.
-- **Komut sihirbazı:** Komut paleti (`Cmd/Ctrl+Shift+P`) →
-  - **`Wrappy: Add Wrapper`** — widget adı, alan tipi (widget/builder), alan adı, (builder ise) imza
-    ve opsiyonel ek argümanları (`onTap: $1`) adım adım sorar; Workspace veya User ayarlarına yazar.
-  - **`Wrappy: Manage Wrappers`** — tanımlı sarmalayıcıları listeler, seçileni siler.
-- **Elle JSON** — aşağıdaki şemayla `settings.json`'a yaz (gelişmiş / toplu düzenleme için).
+- **Side panel (Activity Bar → Wrappy) — recommended:** manage all wrappers through a **form**.
+  Every field is its own text input (labelled required/optional), a `widget`/`builder` selector,
+  a **live preview**, and a scope (Workspace/User) selector. **Edit**/**Delete** from the list,
+  **Save** from the form. Changes are written straight to `settings.json`.
+- **Command wizard:** Command Palette (`Cmd/Ctrl+Shift+P`) →
+  - **`Wrappy: Add Wrapper`** — asks for the widget name, field type (widget/builder), field name,
+    (for builder) the signature, and optional extra arguments (`onTap: $1`) step by step; writes to
+    the Workspace or User settings.
+  - **`Wrappy: Manage Wrappers`** — lists the defined wrappers and deletes the selected one.
+- **Hand-edited JSON** — write to `settings.json` with the schema below (for advanced / bulk edits).
 
-> `titlePrefix`, `formatAfterWrap`, `ignoreWidgets` ayarları **Settings UI**'da (Cmd+, → "wrappy")
-> doğrudan düzenlenebilir.
+> `titlePrefix`, `formatAfterWrap` and `ignoreWidgets` can be edited directly in the **Settings UI**
+> (Cmd+, → "wrappy").
 
-## Yapılandırma
+## Configuration
 
-`settings.json` (global) veya `.vscode/settings.json` (workspace — global'i ezer) içine ekle:
+Add to `settings.json` (global) or `.vscode/settings.json` (workspace — overrides global):
 
 ```jsonc
 {
   "wrappy.titlePrefix": "Wrap with ",
   "wrappy.wrappers": [
-    // 1) Basit widget alanı
+    // --- widget field: "child" (the default) ---
     { "widget": "Center", "field": "child" },
+    { "widget": "Expanded", "field": "child" },
 
-    // 2) Tabstop'lu — sarmalamadan sonra onTap'a odaklanır
-    { "widget": "MxButton", "field": "child", "snippetSuffix": "onTap: $1" },
+    // child field + an interactive tabstop you fill after wrapping
+    { "widget": "InkWell", "field": "child", "snippetSuffix": "onTap: $1" },
 
-    // 3) Builder alanı — özel imza
-    {
-      "widget": "MxLayout",
-      "field": "builder",
-      "fieldType": "builder",
-      "builderSignature": "(context)"
-    },
+    // --- a different field name: "body" ---
+    { "widget": "Scaffold", "field": "body" },
 
-    // 4) Named constructor — widget adında nokta kullan
-    { "widget": "MxButton.icon", "field": "child", "snippetSuffix": "onTap: $1" },
+    // --- builder field: standalone (context) ---
+    { "widget": "Builder", "field": "builder", "fieldType": "builder", "builderSignature": "(context)" },
 
-    // 5) Ham template (tam kontrol) — $WIDGET$ placeholder'ı zorunlu
-    {
-      "widget": "MxPadding",
-      "template": "MxPadding(padding: const EdgeInsets.all($1), child: $WIDGET$,)"
-    }
+    // --- builder field: (context, constraints) ---
+    { "widget": "LayoutBuilder", "field": "builder", "fieldType": "builder", "builderSignature": "(context, constraints)" },
+
+    // --- builder field: (context, index) ---
+    { "widget": "ListView.builder", "field": "itemBuilder", "fieldType": "builder", "builderSignature": "(context, index)" },
+
+    // --- named constructor — use a dot in the widget name ---
+    { "widget": "Text.rich", "field": "text" },
+
+    // --- raw template (full control) — must contain the $WIDGET$ placeholder ---
+    { "widget": "Padding", "template": "Padding(\n  padding: const EdgeInsets.all(${1:8}),\n  child: $WIDGET$,\n)" }
   ]
 }
 ```
 
-> **Named constructor** için `widget` alanına nokta yaz: `"widget": "MxButton.icon"` →
-> `MxButton.icon(child: <widget>)`. `Add Wrapper` sihirbazı da bu biçimi kabul eder.
+> **Named constructor:** put a dot in the `widget` field: `"widget": "Text.rich"` →
+> `Text.rich(text: <widget>)`. The `Add Wrapper` wizard accepts this form too.
 
-### Düzenlenebilir varyant (placeholder)
+### Editable variant (placeholder)
 
-Bir named-constructor varyantını (örn. `md`/`lg`/`sm`) **ön-seçili, düzenlenebilir** bir tabstop
-yapmak için ham template'te `${1:varsayılan}` kullan:
+To make a value (e.g. a size `8`/`16`, or a named-constructor variant `md`/`lg`) a **pre-selected,
+editable** tabstop, use `${1:default}` in a raw template:
 
 ```jsonc
-{ "widget": "MxPadding", "template": "MxPadding.${1:md}(\n  child: $WIDGET$,\n)" }
+{ "widget": "Padding", "template": "Padding(\n  padding: const EdgeInsets.all(${1:8}),\n  child: $WIDGET$,\n)" }
 ```
 
-Sarmaladığında `md` seçili gelir: **Tab/Esc** ile `md` olarak bırak, ya da yazıp değiştir
-(`lg`, `sm` …). Aynı yöntem her alan için geçerli — `$1`, `${1:default}`, `$0` (final cursor).
+After wrapping, `8` comes up selected: press **Tab/Esc** to keep it, or type to change it. The same
+works for any field — `$1`, `${1:default}`, `$0` (final cursor).
 
-> **Çok satırlı çıktı:** Yapılandırılmış (structured) wrapper'lar otomatik olarak çok satırlı
-> üretilir. **Ham `template`** kullanıyorsan ve tabstop içeriyorsa, format atlandığından çok
-> satırlı görünüm için template'e kendin `\n` koy (yukarıdaki gibi). `insertSnippet` satırları
-> imlecin girintisine göre hizalar.
+> **Multi-line output:** structured wrappers are produced multi-line automatically. If you use a
+> **raw `template`** that contains a tabstop, format is skipped, so add `\n` yourself for a
+> multi-line look (as above). `insertSnippet` aligns the lines to the cursor's indentation.
 
-### Sarmalayıcı alanları
+### Wrapper fields
 
-| Alan | Zorunlu | Varsayılan | Açıklama |
+| Field | Required | Default | Description |
 |---|---|---|---|
-| `widget` | `template` yoksa ✓ | — | Sarmalayıcı widget adı, örn. `MxButton`. |
-| `field` | — | `child` | Mevcut widget'ın yerleşeceği alan, örn. `child`, `body`, `title`. |
-| `fieldType` | — | `widget` | `widget` veya `builder`. |
-| `builderSignature` | — | `(context)` | `fieldType: "builder"` için imza, örn. `(context, constraints)`. |
-| `snippetSuffix` | — | — | Hedef alandan sonra eklenecek argümanlar; tabstop içerebilir, örn. `onTap: $1`. |
-| `template` | — | — | Ham snippet template; verilirse diğer alanları geçersiz kılar. `$WIDGET$` içermeli. |
-| `label` | — | `widget` adı | Menüde gösterilecek etiket. |
+| `widget` | ✓ unless `template` | — | Wrapper widget name, e.g. `Center`. |
+| `field` | — | `child` | Field the existing widget is placed in, e.g. `child`, `body`, `title`. |
+| `fieldType` | — | `widget` | `widget` or `builder`. |
+| `builderSignature` | — | `(context)` | Signature for `fieldType: "builder"`, e.g. `(context, constraints)`, `(context, index)`. |
+| `snippetSuffix` | — | — | Arguments appended after the target field; may contain a tabstop, e.g. `onTap: $1`. |
+| `template` | — | — | Raw snippet template; overrides the other fields when present. Must contain `$WIDGET$`. |
+| `label` | — | `widget` name | Label shown in the menu. |
 
-### Eklenti ayarları
+### Extension settings
 
-| Ayar | Varsayılan | Açıklama |
+| Setting | Default | Description |
 |---|---|---|
-| `wrappy.titlePrefix` | `"Wrap with "` | Menü etiketlerinin başına eklenen önek. |
-| `wrappy.formatAfterWrap` | `true` | Sarmalama sonrası "Format Document" tetiklensin mi? (Tabstop'lu sarmalamalarda atlanır.) |
-| `wrappy.ignoreWidgets` | `[]` | İmleç bunların üzerindeyken wrap teklif edilmez. Yaygın widget-olmayan tipler (`EdgeInsets`, `TextStyle`, `Duration`, `Color`, `BoxDecoration` …) zaten yerleşik olarak yok sayılır; buraya **kendi** tiplerinizi eklersiniz. |
+| `wrappy.titlePrefix` | `"Wrap with "` | Prefix added before menu labels. |
+| `wrappy.formatAfterWrap` | `true` | Trigger "Format Document" after a wrap? (Skipped for tabstop wraps.) |
+| `wrappy.ignoreWidgets` | `[]` | Wrap is not offered when the cursor is on one of these. Common non-widget types (`EdgeInsets`, `TextStyle`, `Duration`, `Color`, `BoxDecoration` …) are ignored by default; add **your own** types here. |
 
-## Nasıl çalışır?
+## How it works
 
-1. Bir `.dart` dosyasında sarmalamak istediğin widget'ın **adının** üzerine imleci koy
-   (örn. `Text`, `Column`). Wrappy yalnızca imleç bir widget'ın **adı (head)** üzerindeyken
-   teklif sunar — argümanların arasında, boşlukta ya da virgül sonrasında değil.
-2. **cmd+.** (Quick Fix) / Windows-Linux'ta **Ctrl+.**.
-3. `wrappy.wrappers`'taki her sarmalayıcı `<titlePrefix><widget>` etiketiyle listede görünür.
-4. Birini seç → mevcut widget, sarmalayıcının ilgili alanına yerleşir; varsa tabstop'a odaklanılır.
+1. Put the cursor on the **name** of the widget you want to wrap (e.g. `Text`, `Column`). Wrappy
+   only offers actions when the cursor is on a widget's **name (head)** — not between arguments, in
+   whitespace, or after a comma.
+2. **cmd+.** (Quick Fix) / **Ctrl+.** on Windows/Linux.
+3. Each wrapper in `wrappy.wrappers` appears with a `<titlePrefix><widget>` label.
+4. Pick one → the existing widget is placed in the wrapper's field; the cursor lands on a tabstop if any.
 
-> Widget olmayan yaygın constructor'lar (`EdgeInsets`, `TextStyle`, `Duration` …) yok sayılır;
-> kendi tiplerini `wrappy.ignoreWidgets` ile ekleyebilirsin.
+> Common non-widget constructors (`EdgeInsets`, `TextStyle`, `Duration` …) are ignored; add your own
+> types with `wrappy.ignoreWidgets`.
 
-## Geliştirme
+## Development
 
 ```bash
 npm install
 npm run watch          # esbuild watch
-# F5 → Extension Development Host (otomatik examples/ klasörünü açar)
+# F5 → Extension Development Host (opens the examples/ folder automatically)
 
-npm run test:unit      # saf mantık (span tespiti, template) — hızlı
+npm run test:unit      # pure logic (span detection, templates) — fast
 npm test               # integration (@vscode/test-electron)
 ```
 
-Yol haritası ve kararlar için: [ROADMAP.md](ROADMAP.md).
+See [ROADMAP.md](ROADMAP.md) for the roadmap and decisions.
 
-## Sınırlamalar (v1)
+## Limitations (v1)
 
-- Widget tespiti **sezgiseldir** (AST değil); vakaların ~%95'ini karşılar. İmleci sarmak istediğin
-  widget'ın **adının** üzerine koymak gerekir. Tip bilgisi olmadığı için widget olmayan
-  constructor'lar yerleşik bir ignore listesiyle (+ `wrappy.ignoreWidgets`) ayıklanır.
-- v1 yalnızca **wrap** yapar. Unwrap, seçili aralık ve multi-cursor desteği yol haritasında (v2).
+- Widget detection is **heuristic** (not an AST); it covers ~95% of cases. You need to put the cursor
+  on the **name** of the widget you want to wrap. Without type information, non-widget constructors are
+  filtered out with a built-in ignore list (+ `wrappy.ignoreWidgets`).
+- v1 only **wraps**. Unwrap, selection ranges and multi-cursor are on the roadmap (v2).
 
-## Lisans
+## License
 
 [MIT](LICENSE)

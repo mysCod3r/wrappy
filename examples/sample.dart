@@ -1,6 +1,6 @@
-// Wrappy'yi denemek için örnek dosya.
-// F5 ile Extension Development Host'u aç, bu klasörü aç, aşağıdaki bir widget'ın
-// adının üzerine imleci koy ve cmd+. (Quick Fix) yap.
+// Sample file to try Wrappy out.
+// Press F5 to open the Extension Development Host, open this folder, put the cursor
+// on the name of one of the widgets below, and run cmd+. (Quick Fix).
 
 import 'package:flutter/material.dart';
 
@@ -9,17 +9,15 @@ class SampleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MxPadding.md(
-      child: Column(
-        children: [
-          Text('Merhaba'),
-          Icon(Icons.star),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Text('İç içe widget'),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        Text('Hello'),
+        Icon(Icons.star),
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Text('Nested widget'),
+        ),
+      ],
     );
   }
 }

@@ -1,25 +1,48 @@
 {
-  "wrappy.titlePrefix": "Wrappy: Wrap with ",
+  // Prefix shown before each label in the cmd+. (Quick Fix) menu.
+  "wrappy.titlePrefix": "Wrap with ",
+
   "wrappy.wrappers": [
+    // --- widget field: "child" (the default fieldType is "widget") ---
+    { "widget": "Center", "field": "child" },
+    { "widget": "Expanded", "field": "child" },
+    { "widget": "SizedBox", "field": "child" },
+
+    // child field + an interactive tabstop ($1) you fill right after wrapping
+    { "widget": "InkWell", "field": "child", "snippetSuffix": "onTap: $1" },
+    { "widget": "Tooltip", "field": "child", "snippetSuffix": "message: '$1'" },
+
+    // --- widget field with a different field name: "body" ---
+    { "widget": "Scaffold", "field": "body" },
+
+    // --- builder field: standalone (context) ---
     {
-      "widget": "MxButton",
-      "field": "child",
-      "snippetSuffix": "onTap: $1"
-    },
-    {
-      "widget": "MxCard",
-      "field": "child"
-    },
-    {
-      "widget": "MxLayout",
+      "widget": "Builder",
       "field": "builder",
       "fieldType": "builder",
       "builderSignature": "(context)"
     },
+
+    // --- builder field: (context, constraints) ---
     {
-      "widget": "MxPadding",
-      "label": "MxPadding.md",
-      "template": "MxPadding.${1:md}(\n  child: $WIDGET$,\n)"
+      "widget": "LayoutBuilder",
+      "field": "builder",
+      "fieldType": "builder",
+      "builderSignature": "(context, constraints)"
+    },
+
+    // --- builder field: (context, index) ---
+    {
+      "widget": "ListView.builder",
+      "field": "itemBuilder",
+      "fieldType": "builder",
+      "builderSignature": "(context, index)"
+    },
+
+    // --- raw template: full control + an editable variant placeholder (${1:...}) ---
+    {
+      "widget": "Padding",
+      "template": "Padding(\n  padding: const EdgeInsets.all(${1:8}),\n  child: $WIDGET$,\n)"
     }
   ]
 }

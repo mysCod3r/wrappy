@@ -3,20 +3,20 @@ import { readConfig } from '../config/configReader';
 import { WidgetSpanFinder } from '../detection/widgetSpanFinder';
 import { WrapRequest, WRAP_COMMAND_ID } from './wrapCommand';
 
-/** Wrappy aksiyonlarının ait olduğu code action türü (Refactor altında bir alt grup). */
+/** The code action kind Wrappy actions belong to (a sub-group under Refactor). */
 export const WRAP_ACTION_KIND = vscode.CodeActionKind.RefactorRewrite.append('wrappy');
 
-/** Wrappy'nin desteklediği code action türleri (registration metadata için). */
+/** The code action kinds Wrappy provides (for registration metadata). */
 export const WRAPPY_CODE_ACTION_METADATA: vscode.CodeActionProviderMetadata = {
   providedCodeActionKinds: [WRAP_ACTION_KIND],
 };
 
 /**
- * İmleçteki Flutter widget'ını config'te tanımlı sarmalayıcılarla sarmalamak için
- * code action (quick-fix) üreten provider.
+ * Provider that produces code actions (quick fixes) to wrap the Flutter widget
+ * under the cursor with the wrappers defined in config.
  *
- * İmleç bir widget ifadesinin üzerindeyse, config'teki her sarmalayıcı için bir
- * aksiyon döner; aksiyon seçilince `wrappy.wrap` komutu çalışır.
+ * When the cursor is on a widget expression, it returns one action per configured
+ * wrapper; selecting an action runs the `wrappy.wrap` command.
  */
 export class WrapWithWidgetProvider implements vscode.CodeActionProvider {
   constructor(private readonly finder: WidgetSpanFinder) {}

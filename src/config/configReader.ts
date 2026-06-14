@@ -1,8 +1,8 @@
 /**
- * VS Code settings'ten `wrappy.*` config'ini okur, doğrular ve normalize eder.
+ * Reads, validates and normalizes the `wrappy.*` config from VS Code settings.
  *
- * Bu dosya `vscode` API'sine bağımlıdır; saf doğrulama mantığı `validateWrappers`
- * fonksiyonunda izole edilmiştir, böylece testlerden vscode'suz çağrılabilir.
+ * This file depends on the `vscode` API; the pure validation logic is isolated in
+ * `validateWrappers` so it can be called from tests without vscode.
  */
 
 import * as vscode from 'vscode';
@@ -18,7 +18,7 @@ import {
   WrappyConfig,
 } from './schema';
 
-/** Doğrulama sırasında oluşan, kullanıcıya/loglara yansıtılacak uyarı. */
+/** A warning produced during validation, surfaced to the user / logs. */
 export interface ValidationWarning {
   readonly index: number;
   readonly message: string;
@@ -30,10 +30,10 @@ export interface ValidationResult {
 }
 
 /**
- * Ham `wrappers` dizisini doğrular ve `WrapperDefinition[]`'e indirger.
- * Hatalı entry'ler atlanır ve `warnings` içine kaydedilir (çökme yok).
+ * Validates the raw `wrappers` array and reduces it to `WrapperDefinition[]`.
+ * Invalid entries are skipped and recorded in `warnings` (no crash).
  *
- * Saf fonksiyon — `vscode`'a bağımlı değildir.
+ * Pure function — does not depend on `vscode`.
  */
 export function validateWrappers(rawValue: unknown): ValidationResult {
   const wrappers: WrapperDefinition[] = [];
@@ -44,13 +44,13 @@ export function validateWrappers(rawValue: unknown): ValidationResult {
   }
 
   if (!Array.isArray(rawValue)) {
-    warnings.push({ index: -1, message: `'wrappers' bir dizi olmalı, alınan: ${typeof rawValue}` });
+    warnings.push({ index: -1, message: `'wrappers' must be an array, got: ${typeof rawValue}` });
     return { wrappers, warnings };
   }
 
   rawValue.forEach((entry, index) => {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
-      warnings.push({ index, message: 'entry bir nesne olmalı; atlandı' });
+      warnings.push({ index, message: 'entry must be an object; skipped' });
       return;
     }
 
@@ -59,14 +59,14 @@ export function validateWrappers(rawValue: unknown): ValidationResult {
     if (!template) {
       warnings.push({
         index,
-        message: "geçersiz: 'widget' (ya da '$WIDGET$' içeren 'template') gerekli; atlandı",
+        message: "invalid: 'widget' (or a 'template' containing '$WIDGET$') is required; skipped",
       });
       return;
     }
 
     const label = buildLabel(raw);
     if (!label) {
-      warnings.push({ index, message: 'etiket üretilemedi; atlandı' });
+      warnings.push({ index, message: 'could not derive a label; skipped' });
       return;
     }
 
@@ -77,11 +77,11 @@ export function validateWrappers(rawValue: unknown): ValidationResult {
 }
 
 /**
- * Aktif editör/doküman scope'una göre `wrappy` config'ini çözer.
- * VS Code doğal olarak workspace > global önceliğini kendisi uygular.
+ * Resolves the `wrappy` config for the given editor/document scope.
+ * VS Code naturally applies the workspace > global precedence itself.
  *
- * @param scope Önceliği doğru çözmek için doküman URI'si (opsiyonel).
- * @param onWarning Doğrulama uyarıları için callback (loglama).
+ * @param scope Document URI to resolve precedence correctly (optional).
+ * @param onWarning Callback for validation warnings (logging).
  */
 export function readConfig(
   scope?: vscode.Uri,

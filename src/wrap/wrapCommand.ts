@@ -1,33 +1,33 @@
 import * as vscode from 'vscode';
 import { buildSnippet, hasTabstops, reindentForNesting } from '../config/templateBuilder';
 
-/** `wrappy.wrap` komutunun adı. */
+/** Id of the `wrappy.wrap` command. */
 export const WRAP_COMMAND_ID = 'wrappy.wrap';
 
 /**
- * `wrappy.wrap` komutuna code action tarafından geçirilen istek.
- * Span offset'leri, aksiyonun üretildiği andaki doküman durumuna göredir.
+ * The request passed to the `wrappy.wrap` command by the code action.
+ * The span offsets refer to the document state at the time the action was produced.
  */
 export interface WrapRequest {
-  /** Sarmalanacak widget ifadesinin başlangıç offset'i. */
+  /** Start offset of the widget expression to wrap. */
   readonly spanStart: number;
-  /** Sarmalanacak widget ifadesinin bitiş offset'i (yarı-açık). */
+  /** End offset of the widget expression to wrap (half-open). */
   readonly spanEnd: number;
-  /** `$WIDGET$` placeholder'ı içeren uygulanacak template. */
+  /** The template to apply, containing the `$WIDGET$` placeholder. */
   readonly template: string;
-  /** Sarmalama sonrası "Format Document" tetiklensin mi? */
+  /** Whether to trigger "Format Document" after the wrap. */
   readonly format: boolean;
 }
 
 /**
- * İmleçteki widget ifadesini, verilen template ile sarmalar.
+ * Wraps the widget expression under the cursor with the given template.
  *
- * Sarmalamayı bir snippet olarak uygular (`editor.insertSnippet`), böylece
- * template'teki `$1`/`$0` tabstop'ları gerçek snippet davranışı gösterir.
- * Ardından (tabstop yoksa ve `format` istenmişse) "Format Document" tetikler.
+ * Applies the wrap as a snippet (`editor.insertSnippet`) so the template's `$1`/`$0`
+ * tabstops behave like real snippet tabstops. Afterwards (when there is no tabstop
+ * and `format` was requested) it triggers "Format Document".
  *
- * Tabstop varsa otomatik format atlanır: formatlama snippet oturumunu
- * bozabileceğinden, kullanıcı önce alanları doldurur (sonra elle/save'de formatlar).
+ * Auto-format is skipped when there is a tabstop: formatting could end the snippet
+ * session, so the user fills the fields first (and formats later manually/on save).
  */
 export async function wrapCommand(request: WrapRequest): Promise<void> {
   const editor = vscode.window.activeTextEditor;
@@ -39,8 +39,8 @@ export async function wrapCommand(request: WrapRequest): Promise<void> {
   const startPosition = document.positionAt(request.spanStart);
   const range = new vscode.Range(startPosition, document.positionAt(request.spanEnd));
 
-  // insertSnippet eklenen satırlara bu satırın girintisini ekler; çok satırlı
-  // widget'ı buna göre göreceli hale getirip çift girintiyi önle.
+  // insertSnippet prepends this line's indent to each inserted line; make the
+  // multi-line widget relative to it to avoid double indentation.
   const lineText = document.lineAt(startPosition.line).text;
   const baseIndent = lineText.slice(0, lineText.length - lineText.trimStart().length);
   const unit = indentUnit(editor.options);
@@ -55,7 +55,7 @@ export async function wrapCommand(request: WrapRequest): Promise<void> {
   }
 }
 
-/** Editör ayarlarından bir girinti seviyesini (boşluk ya da tab) üretir. */
+/** Produces one indentation level (spaces or a tab) from the editor options. */
 function indentUnit(options: vscode.TextEditorOptions): string {
   if (options.insertSpaces === false) {
     return '\t';
@@ -65,13 +65,13 @@ function indentUnit(options: vscode.TextEditorOptions): string {
 }
 
 /**
- * Aktif editörde "Format Document"ı çalıştırır. Formatter yoksa (örn. Dart
- * eklentisi kurulu değil) sessizce yutulur — sarmalama yine de uygulanmıştır.
+ * Runs "Format Document" on the active editor. If there is no formatter (e.g. the
+ * Dart extension is not installed) it is swallowed silently — the wrap was still applied.
  */
 async function formatDocument(): Promise<void> {
   try {
     await vscode.commands.executeCommand('editor.action.formatDocument');
   } catch {
-    // Formatter mevcut değil / başarısız — kritik değil.
+    // No formatter available / failed — not critical.
   }
 }
