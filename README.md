@@ -50,8 +50,10 @@ code --install-extension wrappy-0.0.1.vsix
 
 Üç yol var:
 
-- **Side panel (Activity Bar → Wrappy):** Sarmalayıcıları liste halinde gör; başlıktaki **+** ile
-  ekle, satırdaki **🗑** ile sil, **⟳** ile yenile. Liste boşken "Sarmalayıcı Ekle" butonu çıkar.
+- **Side panel (Activity Bar → Wrappy) — önerilen:** Tüm sarmalayıcıları **form** üzerinden yönet.
+  Her alan ayrı bir text input (zorunlu/opsiyonel etiketli), `widget`/`builder` seçimi, **canlı
+  önizleme**, kapsam (Workspace/User) seçimi. Listeden **Düzenle**/**Sil**, formdan **Kaydet**.
+  Değişiklikler doğrudan `settings.json`'a yazılır.
 - **Komut sihirbazı:** Komut paleti (`Cmd/Ctrl+Shift+P`) →
   - **`Wrappy: Add Wrapper`** — widget adı, alan tipi (widget/builder), alan adı, (builder ise) imza
     ve opsiyonel ek argümanları (`onTap: $1`) adım adım sorar; Workspace veya User ayarlarına yazar.

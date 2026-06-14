@@ -5,7 +5,7 @@ Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extensio
 ## 📍 Durum
 - Aktif faz: **Phase 10 — Polish (TAMAM)** → 🎉 **v1 TAMAMLANDI**
 - Aktif görev: — (v1 bitti; sıradaki opsiyonel Phase 11/v2; main'e PR onayı bekleniyor)
-- Son tamamlanan: **Phase 11.2** (Activity Bar side panel TreeView — ekle/sil/yenile + komut sihirbazı)
+- Son tamamlanan: **Phase 11.2** (Activity Bar side panel — full form Webview: ekle/düzenle/sil + canlı önizleme)
 - Önceki: indent fix; named ctor + ${1:default}; bugfix (head-only + ignoreWidgets); Phase 10
 - Sıradaki: **Phase 11 (ops.)** — Unwrap / structured settings UI / multi-cursor
 - Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
@@ -123,7 +123,7 @@ test/
 
 ### Phase 11 (opsiyonel) — v2
 - [ ] 11.1 Unwrap
-- [x] 11.2 Sarmalayıcı yönetimi UI — (a) komut sihirbazı: `Wrappy: Add Wrapper` + `Wrappy: Manage Wrappers` (src/ui/wrapperWizard.ts); (b) Activity Bar **side panel** TreeView (`Wrappy` container → `Wrappers` view): ekle (+) / sil (🗑 inline) / yenile (⟳) + boşken welcome, config değişince otomatik refresh (src/ui/wrappersView.ts)
+- [x] 11.2 Sarmalayıcı yönetimi UI — (a) komut sihirbazı: `Wrappy: Add Wrapper` + `Wrappy: Manage Wrappers` (src/ui/wrapperWizard.ts); (b) Activity Bar **side panel WebviewView** (`Wrappy` → `Wrappers`): tam form (her alan text input, zorunlu/opsiyonel etiketli, widget/builder seçimi, canlı önizleme, scope seçimi) + liste (Düzenle/Sil), settings.json'a yazar, config değişince auto-refresh (src/ui/wrappersView.ts). [TreeView ilk denendi, form için webview'a yükseltildi.]
 - [ ] 11.3 Selection / multi-cursor
 
 ## Örnek Config (hedef şema)

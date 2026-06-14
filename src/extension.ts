@@ -10,13 +10,7 @@ import {
   manageWrappersCommand,
   MANAGE_WRAPPERS_COMMAND_ID,
 } from './ui/wrapperWizard';
-import {
-  deleteWrapperNode,
-  DELETE_WRAPPER_COMMAND_ID,
-  REFRESH_WRAPPERS_COMMAND_ID,
-  WrappersTreeProvider,
-  WRAPPERS_VIEW_ID,
-} from './ui/wrappersView';
+import { WrappersWebviewProvider, WRAPPERS_VIEW_ID } from './ui/wrappersView';
 
 const OUTPUT_CHANNEL_NAME = 'Wrappy';
 
@@ -55,7 +49,7 @@ export function activate(context: vscode.ExtensionContext): void {
   channel.appendLine('[wrappy] activated');
   logConfig(channel);
 
-  const wrappersTree = new WrappersTreeProvider();
+  const wrappersView = new WrappersWebviewProvider(context.extensionUri);
 
   context.subscriptions.push(
     vscode.commands.registerCommand('wrappy.hello', () => {
@@ -65,9 +59,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand(WRAP_COMMAND_ID, (request) => wrapCommand(request)),
     vscode.commands.registerCommand(ADD_WRAPPER_COMMAND_ID, () => addWrapperCommand()),
     vscode.commands.registerCommand(MANAGE_WRAPPERS_COMMAND_ID, () => manageWrappersCommand()),
-    vscode.commands.registerCommand(REFRESH_WRAPPERS_COMMAND_ID, () => wrappersTree.refresh()),
-    vscode.commands.registerCommand(DELETE_WRAPPER_COMMAND_ID, (node) => deleteWrapperNode(node)),
-    vscode.window.registerTreeDataProvider(WRAPPERS_VIEW_ID, wrappersTree),
+    vscode.window.registerWebviewViewProvider(WRAPPERS_VIEW_ID, wrappersView),
     vscode.languages.registerCodeActionsProvider(
       SUPPORTED_LANGUAGES,
       new WrapWithWidgetProvider(new HeuristicWidgetSpanFinder()),
@@ -77,7 +69,7 @@ export function activate(context: vscode.ExtensionContext): void {
       if (event.affectsConfiguration(CONFIG_SECTION)) {
         channel.appendLine('[wrappy] config değişti, yeniden yükleniyor');
         logConfig(channel);
-        wrappersTree.refresh();
+        wrappersView.refresh();
       }
     }),
   );

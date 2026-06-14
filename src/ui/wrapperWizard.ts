@@ -212,6 +212,16 @@ export async function manageWrappersCommand(): Promise<void> {
   void vscode.window.showInformationMessage(`Wrappy: "${picked.label}" silindi.`);
 }
 
+/** Verilen scope'taki wrappers dizisini yazar (boşsa ayarı siler). */
+export async function writeScopedWrappers(
+  target: vscode.ConfigurationTarget,
+  wrappers: RawWrapperConfig[],
+): Promise<void> {
+  await vscode.workspace
+    .getConfiguration(CONFIG_SECTION)
+    .update(CONFIG_KEYS.wrappers, wrappers.length ? wrappers : undefined, target);
+}
+
 /** Verilen scope'taki indexteki sarmalayıcıyı siler (onay sormadan). */
 export async function deleteWrapperEntry(
   target: vscode.ConfigurationTarget,
@@ -222,7 +232,5 @@ export async function deleteWrapperEntry(
     return;
   }
   next.splice(index, 1);
-  await vscode.workspace
-    .getConfiguration(CONFIG_SECTION)
-    .update(CONFIG_KEYS.wrappers, next.length ? next : undefined, target);
+  await writeScopedWrappers(target, next);
 }

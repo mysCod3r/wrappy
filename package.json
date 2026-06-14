@@ -50,18 +50,6 @@
         "command": "wrappy.manageWrappers",
         "title": "Manage Wrappers",
         "category": "Wrappy"
-      },
-      {
-        "command": "wrappy.refreshWrappers",
-        "title": "Refresh",
-        "category": "Wrappy",
-        "icon": "$(refresh)"
-      },
-      {
-        "command": "wrappy.deleteWrapper",
-        "title": "Delete Wrapper",
-        "category": "Wrappy",
-        "icon": "$(trash)"
       }
     ],
     "viewsContainers": {
@@ -78,34 +66,8 @@
         {
           "id": "wrappy.wrappersView",
           "name": "Wrappers",
+          "type": "webview",
           "icon": "media/sidebar-icon.svg"
-        }
-      ]
-    },
-    "viewsWelcome": [
-      {
-        "view": "wrappy.wrappersView",
-        "contents": "Henüz tanımlı sarmalayıcı yok.\n[Sarmalayıcı Ekle](command:wrappy.addWrapper)\nYa da `wrappy.wrappers` ayarını düzenleyin."
-      }
-    ],
-    "menus": {
-      "view/title": [
-        {
-          "command": "wrappy.addWrapper",
-          "when": "view == wrappy.wrappersView",
-          "group": "navigation@1"
-        },
-        {
-          "command": "wrappy.refreshWrappers",
-          "when": "view == wrappy.wrappersView",
-          "group": "navigation@2"
-        }
-      ],
-      "view/item/context": [
-        {
-          "command": "wrappy.deleteWrapper",
-          "when": "view == wrappy.wrappersView && viewItem == wrappyWrapper",
-          "group": "inline"
         }
       ]
     },
