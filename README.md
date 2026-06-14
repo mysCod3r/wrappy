@@ -36,6 +36,12 @@ AppButton(
 - 🎨 **Auto-format** — triggers "Format Document" after wrapping so the code is properly indented.
 - 🛡️ **Resilient** — malformed config entries are skipped silently; the extension never crashes.
 
+## Requirements
+
+- **VS Code** `^1.85.0` (also works in OpenVSX-based editors like Cursor / Windsurf).
+- The **Dart-Code** extension is recommended — Wrappy works without it, but `formatAfterWrap`
+  relies on a registered formatter, which the Dart extension provides.
+
 ## Install
 
 > Not on the Marketplace yet. Local install via `.vsix`:
@@ -170,6 +176,12 @@ See [ROADMAP.md](ROADMAP.md) for the roadmap and decisions.
   on the **name** of the widget you want to wrap. Without type information, non-widget constructors are
   filtered out with a built-in ignore list (+ `wrappy.ignoreWidgets`).
 - v1 only **wraps**. Unwrap, selection ranges and multi-cursor are on the roadmap (v2).
+
+## Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the dev workflow,
+tests and coding conventions. Good first issues: new builder signatures, more default
+`ignoreWidgets`, and the v2 items in [ROADMAP.md](ROADMAP.md) (unwrap, multi-cursor).
 
 ## License
 

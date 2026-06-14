@@ -36,11 +36,6 @@
   "contributes": {
     "commands": [
       {
-        "command": "wrappy.hello",
-        "title": "Hello",
-        "category": "Wrappy"
-      },
-      {
         "command": "wrappy.addWrapper",
         "title": "Add Wrapper",
         "category": "Wrappy",

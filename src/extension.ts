@@ -52,10 +52,6 @@ export function activate(context: vscode.ExtensionContext): void {
   const wrappersView = new WrappersWebviewProvider(context.extensionUri);
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('wrappy.hello', () => {
-      channel.appendLine('[wrappy] hello command invoked');
-      void vscode.window.showInformationMessage('Hello from Wrappy 👋');
-    }),
     vscode.commands.registerCommand(WRAP_COMMAND_ID, (request) => wrapCommand(request)),
     vscode.commands.registerCommand(ADD_WRAPPER_COMMAND_ID, () => addWrapperCommand()),
     vscode.commands.registerCommand(MANAGE_WRAPPERS_COMMAND_ID, () => manageWrappersCommand()),
