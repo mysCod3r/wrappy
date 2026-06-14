@@ -59,12 +59,12 @@ export async function addWrapperCommand(): Promise<void> {
   const widget = await vscode.window.showInputBox({
     title: 'Wrappy: New wrapper — Widget name',
     prompt: 'Wrapper widget name (a named constructor is allowed)',
-    placeHolder: 'e.g. Center or Text.rich',
+    placeHolder: 'e.g. AppButton or AppButton.icon',
     ignoreFocusOut: true,
     validateInput: (v) =>
       WIDGET_NAME_RE.test(v.trim())
         ? undefined
-        : 'Enter a valid widget name (e.g. Center or Text.rich)',
+        : 'Enter a valid widget name (e.g. AppButton or AppButton.icon)',
   });
   if (!widget) {
     return;

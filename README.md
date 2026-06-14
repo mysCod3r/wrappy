@@ -11,25 +11,25 @@
 ---
 
 The Dart/Flutter extension's **"Wrap with Column / Container / Center"** quick fixes are baked
-into the analysis server and **cannot be extended**. Wrappy adds **your own wrappers** to the
-cmd+. (Quick Fix) menu — standard widgets the built-in list doesn't cover, or your design
-system's widgets:
+into the analysis server and **cannot be extended**. Real projects collect their own widgets in a
+`shared/` folder (your design system: `AppButton`, `AppCard`, `AppScaffold` …). Wrappy adds **your
+own wrappers** to the cmd+. (Quick Fix) menu:
 
 ```dart
-// Cursor on Text → cmd+. → "Wrap with InkWell"
+// Cursor on Text → cmd+. → "Wrap with AppButton"
 Text('Hello')
 
 // Result:
-InkWell(
+AppButton(
   child: Text('Hello'),
-  onTap: ▮,            // ← cursor here (tabstop)
+  onPressed: ▮,        // ← cursor here (tabstop)
 )
 ```
 
 ## Features
 
 - 🧩 **Wrap with your own widgets** — every widget you define in config shows up in the cmd+. menu.
-- 🎯 **Widget field _or_ builder field** — `Center(child: …)` or `LayoutBuilder(builder: (context, constraints) => …)`.
+- 🎯 **Widget field _or_ builder field** — `AppCard(child: …)` or `ResponsiveBuilder(builder: (context, constraints) => …)`.
 - ⌨️ **Tabstops** — fill fields like `onTap: $1` right after wrapping (Tab to move between them).
 - 🧠 **Smart detection** — finds the bounds of the widget under the cursor with a fast, AST-free
   heuristic (aware of strings / comments / generics / named constructors); picks the innermost widget.
@@ -73,47 +73,47 @@ Add to `settings.json` (global) or `.vscode/settings.json` (workspace — overri
   "wrappy.titlePrefix": "Wrap with ",
   "wrappy.wrappers": [
     // --- widget field: "child" (the default) ---
-    { "widget": "Center", "field": "child" },
-    { "widget": "Expanded", "field": "child" },
+    { "widget": "AppCard", "field": "child" },
+    { "widget": "AppContainer", "field": "child" },
 
     // child field + an interactive tabstop you fill after wrapping
-    { "widget": "InkWell", "field": "child", "snippetSuffix": "onTap: $1" },
+    { "widget": "AppButton", "field": "child", "snippetSuffix": "onPressed: $1" },
 
     // --- a different field name: "body" ---
-    { "widget": "Scaffold", "field": "body" },
+    { "widget": "AppScaffold", "field": "body" },
 
     // --- builder field: standalone (context) ---
-    { "widget": "Builder", "field": "builder", "fieldType": "builder", "builderSignature": "(context)" },
+    { "widget": "AppBuilder", "field": "builder", "fieldType": "builder", "builderSignature": "(context)" },
 
     // --- builder field: (context, constraints) ---
-    { "widget": "LayoutBuilder", "field": "builder", "fieldType": "builder", "builderSignature": "(context, constraints)" },
+    { "widget": "ResponsiveBuilder", "field": "builder", "fieldType": "builder", "builderSignature": "(context, constraints)" },
 
     // --- builder field: (context, index) ---
-    { "widget": "ListView.builder", "field": "itemBuilder", "fieldType": "builder", "builderSignature": "(context, index)" },
+    { "widget": "AppListView", "field": "itemBuilder", "fieldType": "builder", "builderSignature": "(context, index)" },
 
     // --- named constructor — use a dot in the widget name ---
-    { "widget": "Text.rich", "field": "text" },
+    { "widget": "AppButton.icon", "field": "child", "snippetSuffix": "onPressed: $1" },
 
     // --- raw template (full control) — must contain the $WIDGET$ placeholder ---
-    { "widget": "Padding", "template": "Padding(\n  padding: const EdgeInsets.all(${1:8}),\n  child: $WIDGET$,\n)" }
+    { "widget": "AppPadding", "template": "AppPadding(\n  size: ${1:AppSpacing.md},\n  child: $WIDGET$,\n)" }
   ]
 }
 ```
 
-> **Named constructor:** put a dot in the `widget` field: `"widget": "Text.rich"` →
-> `Text.rich(text: <widget>)`. The `Add Wrapper` wizard accepts this form too.
+> **Named constructor:** put a dot in the `widget` field: `"widget": "AppButton.icon"` →
+> `AppButton.icon(child: <widget>)`. The `Add Wrapper` wizard accepts this form too.
 
 ### Editable variant (placeholder)
 
-To make a value (e.g. a size `8`/`16`, or a named-constructor variant `md`/`lg`) a **pre-selected,
-editable** tabstop, use `${1:default}` in a raw template:
+To make a value (e.g. a spacing token `AppSpacing.md`, or a named-constructor variant) a
+**pre-selected, editable** tabstop, use `${1:default}` in a raw template:
 
 ```jsonc
-{ "widget": "Padding", "template": "Padding(\n  padding: const EdgeInsets.all(${1:8}),\n  child: $WIDGET$,\n)" }
+{ "widget": "AppPadding", "template": "AppPadding(\n  size: ${1:AppSpacing.md},\n  child: $WIDGET$,\n)" }
 ```
 
-After wrapping, `8` comes up selected: press **Tab/Esc** to keep it, or type to change it. The same
-works for any field — `$1`, `${1:default}`, `$0` (final cursor).
+After wrapping, `AppSpacing.md` comes up selected: press **Tab/Esc** to keep it, or type to change
+it. The same works for any field — `$1`, `${1:default}`, `$0` (final cursor).
 
 > **Multi-line output:** structured wrappers are produced multi-line automatically. If you use a
 > **raw `template`** that contains a tabstop, format is skipped, so add `\n` yourself for a
@@ -123,7 +123,7 @@ works for any field — `$1`, `${1:default}`, `$0` (final cursor).
 
 | Field | Required | Default | Description |
 |---|---|---|---|
-| `widget` | ✓ unless `template` | — | Wrapper widget name, e.g. `Center`. |
+| `widget` | ✓ unless `template` | — | Wrapper widget name, e.g. `AppButton`. |
 | `field` | — | `child` | Field the existing widget is placed in, e.g. `child`, `body`, `title`. |
 | `fieldType` | — | `widget` | `widget` or `builder`. |
 | `builderSignature` | — | `(context)` | Signature for `fieldType: "builder"`, e.g. `(context, constraints)`, `(context, index)`. |

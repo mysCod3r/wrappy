@@ -60,28 +60,28 @@ suite('wrappy integration', () => {
     await vscode.commands.executeCommand('wrappy.wrap', {
       spanStart: 0,
       spanEnd: source.length,
-      template: 'Center(child: $WIDGET$,)',
+      template: 'AppCard(child: $WIDGET$,)',
       format: false,
     });
     await delay(150);
 
-    assert.match(editor.document.getText(), /Center\(child: Text\('hi'\),\)/);
+    assert.match(editor.document.getText(), /AppCard\(child: Text\('hi'\),\)/);
   });
 
   test('configured wrappers are offered when the cursor is on a widget', async () => {
     await setWrappers([
-      { widget: 'Center', field: 'child' },
-      { widget: 'Expanded', field: 'child' },
+      { widget: 'AppCard', field: 'child' },
+      { widget: 'AppButton', field: 'child' },
     ]);
     const editor = await openDart("Text('hi')");
 
     const titles = await wrappyActionTitlesAt(editor, 1); // on 'Text'
-    assert.ok(titles.includes('WRAPPYTEST: Center'), `titles: ${titles.join(', ')}`);
-    assert.ok(titles.includes('WRAPPYTEST: Expanded'), `titles: ${titles.join(', ')}`);
+    assert.ok(titles.includes('WRAPPYTEST: AppCard'), `titles: ${titles.join(', ')}`);
+    assert.ok(titles.includes('WRAPPYTEST: AppButton'), `titles: ${titles.join(', ')}`);
   });
 
   test('no Wrappy action when the cursor is not on a widget', async () => {
-    await setWrappers([{ widget: 'Center', field: 'child' }]);
+    await setWrappers([{ widget: 'AppCard', field: 'child' }]);
     const editor = await openDart('var x = 1 + 2;');
 
     const titles = await wrappyActionTitlesAt(editor, editor.document.getText().indexOf('x'));
@@ -97,19 +97,19 @@ suite('wrappy integration', () => {
   });
 
   test('no Wrappy action on a non-widget constructor (EdgeInsets)', async () => {
-    await setWrappers([{ widget: 'Center', field: 'child' }]);
+    await setWrappers([{ widget: 'AppCard', field: 'child' }]);
     const source = "Padding(padding: EdgeInsets.all(8), child: Text('x'))";
     const editor = await openDart(source);
 
     const onPadding = await wrappyActionTitlesAt(editor, 0);
-    assert.ok(onPadding.includes('WRAPPYTEST: Center'), 'Padding should be offered');
+    assert.ok(onPadding.includes('WRAPPYTEST: AppCard'), 'Padding should be offered');
 
     const onEdgeInsets = await wrappyActionTitlesAt(editor, source.indexOf('EdgeInsets'));
     assert.deepEqual(onEdgeInsets, [], 'EdgeInsets should not be offered');
   });
 
   test('no Wrappy action when the cursor is between arguments (after a comma)', async () => {
-    await setWrappers([{ widget: 'Center', field: 'child' }]);
+    await setWrappers([{ widget: 'AppCard', field: 'child' }]);
     const source = "Column(children: [Text('a'), Text('b')])";
     const editor = await openDart(source);
 
@@ -122,11 +122,11 @@ suite('wrappy integration', () => {
     await setWrappers([
       { field: 'child' }, // invalid: no widget/template
       'string-entry', // invalid type
-      { widget: 'Center', field: 'child' }, // valid
+      { widget: 'AppCard', field: 'child' }, // valid
     ]);
     const editor = await openDart("Text('hi')");
 
     const titles = await wrappyActionTitlesAt(editor, 1);
-    assert.deepEqual(titles, ['WRAPPYTEST: Center']);
+    assert.deepEqual(titles, ['WRAPPYTEST: AppCard']);
   });
 });

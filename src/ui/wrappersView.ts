@@ -109,7 +109,7 @@ export class WrappersWebviewProvider implements vscode.WebviewViewProvider {
     // (to avoid template-literal interpolation and `$` special-pattern issues in replace).
     return WEBVIEW_HTML.replace(/%CSP%/g, () => csp)
       .replace(/%NONCE%/g, () => nonce)
-      .replace(/%PH_TEMPLATE%/g, () => 'Padding(\\n  padding: const EdgeInsets.all(${1:8}),\\n  child: $WIDGET$,\\n)');
+      .replace(/%PH_TEMPLATE%/g, () => 'AppPadding(\\n  size: ${1:AppSpacing.md},\\n  child: $WIDGET$,\\n)');
   }
 }
 
@@ -199,8 +199,8 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
   <h2 id="form-title">New Wrapper</h2>
 
   <div class="row">
-    <label>Widget name <span class="req">*</span> <span class="hint">— required unless a raw template is given; named ctor: Text.rich</span></label>
-    <input id="widget" placeholder="e.g. Center" />
+    <label>Widget name <span class="req">*</span> <span class="hint">— required unless a raw template is given; named ctor: AppButton.icon</span></label>
+    <input id="widget" placeholder="e.g. AppButton" />
   </div>
 
   <div class="row">

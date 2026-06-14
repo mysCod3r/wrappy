@@ -116,8 +116,8 @@ test/
 // .vscode/settings.json
 "wrappy.titlePrefix": "Wrap with ",
 "wrappy.wrappers": [
-  { "widget": "InkWell", "field": "child", "snippetSuffix": "onTap: $1" },
-  { "widget": "LayoutBuilder", "field": "builder", "fieldType": "builder", "builderSignature": "(context, constraints)" },
-  { "widget": "Padding", "template": "Padding(\n  padding: const EdgeInsets.all(${1:8}),\n  child: $WIDGET$,\n)" }
+  { "widget": "AppButton", "field": "child", "snippetSuffix": "onPressed: $1" },
+  { "widget": "ResponsiveBuilder", "field": "builder", "fieldType": "builder", "builderSignature": "(context, constraints)" },
+  { "widget": "AppPadding", "template": "AppPadding(\n  size: ${1:AppSpacing.md},\n  child: $WIDGET$,\n)" }
 ]
 ```

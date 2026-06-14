@@ -2,22 +2,23 @@
   // Prefix shown before each label in the cmd+. (Quick Fix) menu.
   "wrappy.titlePrefix": "Wrap with ",
 
+  // Example wrappers named like the shared/ widgets you'd have in a real project
+  // (your own design system), NOT the framework's built-in widgets.
   "wrappy.wrappers": [
     // --- widget field: "child" (the default fieldType is "widget") ---
-    { "widget": "Center", "field": "child" },
-    { "widget": "Expanded", "field": "child" },
-    { "widget": "SizedBox", "field": "child" },
+    { "widget": "AppCard", "field": "child" },
+    { "widget": "AppContainer", "field": "child" },
 
     // child field + an interactive tabstop ($1) you fill right after wrapping
-    { "widget": "InkWell", "field": "child", "snippetSuffix": "onTap: $1" },
-    { "widget": "Tooltip", "field": "child", "snippetSuffix": "message: '$1'" },
+    { "widget": "AppButton", "field": "child", "snippetSuffix": "onPressed: $1" },
+    { "widget": "AppTappable", "field": "child", "snippetSuffix": "onTap: $1" },
 
     // --- widget field with a different field name: "body" ---
-    { "widget": "Scaffold", "field": "body" },
+    { "widget": "AppScaffold", "field": "body" },
 
     // --- builder field: standalone (context) ---
     {
-      "widget": "Builder",
+      "widget": "AppBuilder",
       "field": "builder",
       "fieldType": "builder",
       "builderSignature": "(context)"
@@ -25,7 +26,7 @@
 
     // --- builder field: (context, constraints) ---
     {
-      "widget": "LayoutBuilder",
+      "widget": "ResponsiveBuilder",
       "field": "builder",
       "fieldType": "builder",
       "builderSignature": "(context, constraints)"
@@ -33,16 +34,19 @@
 
     // --- builder field: (context, index) ---
     {
-      "widget": "ListView.builder",
+      "widget": "AppListView",
       "field": "itemBuilder",
       "fieldType": "builder",
       "builderSignature": "(context, index)"
     },
 
+    // --- named constructor — use a dot in the widget name ---
+    { "widget": "AppButton.icon", "field": "child", "snippetSuffix": "onPressed: $1" },
+
     // --- raw template: full control + an editable variant placeholder (${1:...}) ---
     {
-      "widget": "Padding",
-      "template": "Padding(\n  padding: const EdgeInsets.all(${1:8}),\n  child: $WIDGET$,\n)"
+      "widget": "AppPadding",
+      "template": "AppPadding(\n  size: ${1:AppSpacing.md},\n  child: $WIDGET$,\n)"
     }
   ]
 }
