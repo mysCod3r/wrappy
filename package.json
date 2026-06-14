@@ -5,6 +5,15 @@
   "version": "0.0.1",
   "publisher": "wrappy",
   "license": "MIT",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mysCod3r/wrappy.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mysCod3r/wrappy/issues"
+  },
+  "homepage": "https://github.com/mysCod3r/wrappy#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -27,57 +36,93 @@
   "contributes": {
     "commands": [
       {
-        "command": "wrappy.hello",
-        "title": "Hello",
+        "command": "wrappy.addWrapper",
+        "title": "Add Wrapper",
+        "category": "Wrappy",
+        "icon": "$(add)"
+      },
+      {
+        "command": "wrappy.manageWrappers",
+        "title": "Manage Wrappers",
         "category": "Wrappy"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "wrappy",
+          "title": "Wrappy",
+          "icon": "media/sidebar-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "wrappy": [
+        {
+          "id": "wrappy.wrappersView",
+          "name": "Wrappers",
+          "type": "webview",
+          "icon": "media/sidebar-icon.svg"
+        }
+      ]
+    },
     "configuration": {
       "title": "Wrappy",
       "properties": {
         "wrappy.titlePrefix": {
           "type": "string",
-          "default": "Wrap with ",
-          "markdownDescription": "Quick-fix menüsünde sarmalayıcı etiketlerinin başına eklenen önek (örn. `Wrap with MxButton`)."
+          "default": "Wrappy: ",
+          "markdownDescription": "Prefix added before wrapper labels in the quick-fix menu (e.g. `Wrappy: AppButton`)."
+        },
+        "wrappy.formatAfterWrap": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Trigger \"Format Document\" after a wrap is applied? (The Dart formatter fixes indentation and trailing commas.) Skipped when the wrap has a tabstop."
+        },
+        "wrappy.ignoreWidgets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "markdownDescription": "Wrap is not offered when the cursor is on one of these. Common non-widget types (`EdgeInsets`, `TextStyle`, `Duration`, `Color`, `BoxDecoration` …) are already ignored by default; add your own types here."
         },
         "wrappy.wrappers": {
           "type": "array",
           "default": [],
-          "markdownDescription": "İmleçteki widget'ı sarmalamak için kullanılabilecek sarmalayıcı tanımları. Her tanım ya structured alanlarla (`widget`/`field`/`fieldType`) ya da ham bir `template` ile verilir.",
+          "markdownDescription": "Wrapper definitions usable to wrap the widget under the cursor. Each definition is given either with structured fields (`widget`/`field`/`fieldType`) or with a raw `template`.",
           "items": {
             "type": "object",
             "properties": {
               "widget": {
                 "type": "string",
-                "description": "Sarmalayıcı widget adı, örn. \"MxButton\". 'template' verilmediyse zorunlu."
+                "description": "Wrapper widget name, e.g. \"Center\". For a named constructor use a dot: \"Text.rich\". Required when no 'template' is given."
               },
               "field": {
                 "type": "string",
                 "default": "child",
-                "description": "Mevcut widget'ın yerleşeceği hedef alan, örn. \"child\", \"body\", \"builder\"."
+                "description": "Target field the existing widget is placed in, e.g. \"child\", \"body\", \"builder\"."
               },
               "fieldType": {
                 "type": "string",
                 "enum": ["widget", "builder"],
                 "default": "widget",
-                "description": "Hedef alanın bir widget mı yoksa builder fonksiyonu mu beklediği."
+                "description": "Whether the target field expects a widget or a builder function."
               },
               "builderSignature": {
                 "type": "string",
                 "default": "(context)",
-                "description": "fieldType 'builder' iken kullanılacak imza, örn. \"(context)\", \"(context, constraints)\"."
+                "description": "Signature used when fieldType is 'builder', e.g. \"(context)\", \"(context, constraints)\", \"(context, index)\"."
               },
               "snippetSuffix": {
                 "type": "string",
-                "description": "Hedef alandan sonra eklenecek ek argümanlar, örn. \"onTap: $1\". Tabstop ($1, $0) içerebilir."
+                "description": "Extra arguments appended after the target field, e.g. \"onTap: $1\". May contain tabstops ($1, $0)."
               },
               "template": {
                 "type": "string",
-                "markdownDescription": "Ham snippet template. Verilirse structured alanların yerine kullanılır ve `$WIDGET$` placeholder'ını içermelidir."
+                "markdownDescription": "Raw snippet template. When given it is used instead of the structured fields and must contain the `$WIDGET$` placeholder."
               },
               "label": {
                 "type": "string",
-                "description": "Menüde gösterilecek özel etiket (yoksa widget adından üretilir)."
+                "description": "Custom label shown in the menu (derived from the widget name when omitted)."
               }
             },
             "additionalProperties": false
@@ -94,7 +139,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext ts",
     "format": "prettier --write \"src/**/*.ts\"",
-    "test": "vscode-test"
+    "test:unit": "node --import tsx --test test/unit/*.test.ts",
+    "compile-tests": "tsc -p tsconfig.json",
+    "pretest": "npm run compile-tests && npm run compile",
+    "test": "vscode-test",
+    "vsix": "vsce package"
   },
   "devDependencies": {
     "@types/node": "20.x",
@@ -103,9 +152,11 @@
     "@typescript-eslint/parser": "^7.0.0",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^2.31.1",
     "esbuild": "^0.21.5",
     "eslint": "^8.57.0",
     "prettier": "^3.3.3",
+    "tsx": "^4.16.2",
     "typescript": "^5.5.4"
   }
 }

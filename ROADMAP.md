@@ -1,130 +1,124 @@
 # ROADMAP — wrappy
 
-Flutter projeleri için özelleştirilebilir "Wrap with widget" VS Code extension'ı.
+Customizable "Wrap with widget" VS Code extension for Flutter projects.
 
-## 📍 Durum
-- Aktif faz: **Phase 2 — Config şeması & okuma (TAMAM)**
-- Aktif görev: — (Phase 2 bitti, Phase 3 onayı bekleniyor)
-- Son tamamlanan: **Phase 2** (config şeması + okuma + doğrulama, typecheck/lint/compile temiz)
-- Sıradaki: **Phase 3 — CodeActionProvider iskeleti**
-- Son güncelleme: 2026-06-13
+## 📍 Status
+- Active phase: **Phase 10 — Polish (DONE)** → 🎉 **v1 COMPLETE**
+- Active task: — (v1 done; next is optional Phase 11/v2; awaiting approval for a PR to main)
+- Last completed: **i18n** (all UI strings + code comments + docs translated to English; design-system prefixed examples removed in favor of real Flutter widgets)
+- Earlier: Phase 11.2 (Activity Bar side panel — full form Webview); indent fix; named ctor + ${1:default}; bugfix (head-only + ignoreWidgets); Phase 10
+- Next: **Phase 11 (opt.)** — Unwrap / multi-cursor
+- Branch: `feat/v1-wrap` (origin: github.com/mysCod3r/wrappy, private)
+- Last updated: 2026-06-14
 
-## Karar Günlüğü
-- [2026-06-13] **Widget tespiti: Heuristik (A)** — saf TS bracket-matching seçildi; dış bağımlılık yok, hızlı, ~%95 vaka. `WidgetSpanFinder` arayüzü ardına soyutlanacak ki ileride Dart analyzer (B) eklenebilsin.
-- [2026-06-13] **Config formatı: Structured** (`widget`/`field`/`fieldType`/`builderSignature`/`snippetSuffix`) → arkada `$WIDGET$` template üretilir; opsiyonel raw `template` alanı da desteklenir (varsa o öncelikli).
-- [2026-06-13] **Config scope:** VS Code settings, **workspace > global** öncelik. Namespace `wrappy.*`.
-- [2026-06-13] **v1 kapsamı: Sadece Wrap.** Unwrap / selection / multi-cursor → Phase 11 (v2).
-- [2026-06-13] **Dağıtım:** Önce local/.vsix; mimari marketplace-ready (publisher, MIT, ikon, README).
-- [2026-06-13] **Builder imzası:** Config'te özelleştirilebilir serbest string; varsayılan `(context)`.
-- [2026-06-13] **Tabstop: Evet** — aksiyon command'a bağlı, `editor.insertSnippet` ile `$1`/`$0` tabstop + final cursor.
-- [2026-06-13] **Formatlama:** Trailing comma + "Format Document" (Dart formatter); elle indent yok.
-- [2026-06-13] **Tooling:** npm + esbuild + ESLint + Prettier. CI sonra.
-- [2026-06-13] **Test:** Unit (span/template) + integration (`@vscode/test-electron`) + `.dart` fixture'ları.
-- [2026-06-13] **Aksiyon başlığı:** Özelleştirilebilir önek `wrappy.titlePrefix` (varsayılan `"Wrap with "`).
-- [2026-06-13] **Editör/Log:** Birincil VS Code, OpenVSX uyumlu. Output channel debug log. Telemetri YOK.
+## Decision Log
+- [2026-06-13] **Widget detection: Heuristic (A)** — pure-TS bracket-matching chosen; no external deps, fast, ~95% of cases. Abstracted behind the `WidgetSpanFinder` interface so a Dart analyzer (B) can be added later.
+- [2026-06-13] **Config format: Structured** (`widget`/`field`/`fieldType`/`builderSignature`/`snippetSuffix`) → a `$WIDGET$` template is produced behind the scenes; an optional raw `template` field is also supported (takes priority when present).
+- [2026-06-13] **Config scope:** VS Code settings, **workspace > global** precedence. Namespace `wrappy.*`.
+- [2026-06-13] **v1 scope: Wrap only.** Unwrap / selection / multi-cursor → Phase 11 (v2).
+- [2026-06-13] **Distribution:** local/.vsix first; architecture marketplace-ready (publisher, MIT, icon, README).
+- [2026-06-13] **Builder signature:** free-form string customizable in config; default `(context)`.
+- [2026-06-13] **Tabstop: Yes** — action bound to a command, `editor.insertSnippet` with `$1`/`$0` tabstops + final cursor.
+- [2026-06-13] **Formatting:** Trailing comma + "Format Document" (Dart formatter); no manual indent.
+- [2026-06-13] **Tooling:** npm + esbuild + ESLint + Prettier. CI later.
+- [2026-06-13] **Test:** Unit (span/template) + integration (`@vscode/test-electron`) + `.dart` fixtures.
+- [2026-06-13] **Action title:** customizable prefix `wrappy.titlePrefix` (default `"Wrap with "`).
+- [2026-06-13] **Editor/Log:** primarily VS Code, OpenVSX-compatible. Output channel debug log. NO telemetry.
 - [2026-06-13] **Min VS Code:** `^1.85.0`.
-- [2026-06-13] **Sıralama düzeltmesi:** `templateBuilder.ts` (plan: Phase 5/8) Phase 2'ye çekildi, çünkü `configReader` her geçerli entry'yi normalize ederken `$WIDGET$` template'ine indirgemek zorunda. Template **üretimi** artık config katmanında; Phase 5/8 template'i **uygulama** (span replace, insertSnippet, format) işine odaklanacak. Kapsam değişmedi, yalnızca yer değişti.
+- [2026-06-14] **Menu group/icon:** action kind changed from `RefactorRewrite` to `QuickFix` so items show with a lightbulb under the "Quick Fix" group (VS Code derives group header + icon from the kind; a custom "Wrappy" header or navy lightbulb is not possible — microsoft/vscode#194803). Default `titlePrefix` changed to `"Wrappy: "` so the branding lives in the item labels.
+- [2026-06-14] **i18n:** all UI strings, code comments, tests, README and examples translated to English; the design-system widget prefix removed everywhere in favor of real Flutter widgets; examples now show every case (child / body / builder with `(context)`, `(context, constraints)`, `(context, index)`).
+- [2026-06-14] **Indent fix:** for tabstop wraps (where auto-format is skipped), `wrapCommand` reindents the wrapped widget's continuation lines relative to the base indent so insertSnippet does not double the indentation.
+- [2026-06-14] **Detection precision bugfix:** two false positives fixed. (1) `find` is now **head-only**: it only offers when the cursor is on the widget name (`[identStart, openParen]`) — no action between args / in whitespace / after a comma. (2) Common non-widget constructors (EdgeInsets, TextStyle, Duration, Color, BoxDecoration … = `DEFAULT_IGNORED_WIDGETS`) + the user `wrappy.ignoreWidgets` list are ignored. Added 4 unit + 2 integration regression tests.
+- [2026-06-14] **Phase 7 → Phase 5 merge:** to test the wrap transform end-to-end, the provider's config-driven action generation and titlePrefix application were done in Phase 5. Phase 7 did not remain a separate step (same scope, just earlier). Builder field + tabstop still in Phase 8.
+- [2026-06-13] **Reordering:** `templateBuilder.ts` (plan: Phase 5/8) pulled into Phase 2, because `configReader` must reduce every valid entry to a `$WIDGET$` template when normalizing. Template **generation** now lives in the config layer; Phase 5/8 focus on **applying** the template (span replace, insertSnippet, format). Scope unchanged, only moved.
 
-## Mimari (hedef)
+## Architecture
 ```
 src/
-  extension.ts            # activate(): provider + command register, output channel
+  extension.ts            # activate(): provider + command registration, output channel
   config/
-    schema.ts             # WrapperConfig tipleri + sabitler/enum
-    configReader.ts       # workspace>global okuma, doğrulama, hatalı entry'leri atla
-    templateBuilder.ts    # structured config -> "$WIDGET$" içeren snippet template
+    schema.ts             # WrapperConfig types + constants/enums
+    configReader.ts       # workspace>global read, validation, skip bad entries
+    templateBuilder.ts    # structured config -> snippet template containing "$WIDGET$"
   detection/
-    widgetSpanFinder.ts   # arayüz + HeuristicWidgetSpanFinder (bracket-matching)
+    widgetSpanFinder.ts   # interface + HeuristicWidgetSpanFinder (bracket-matching)
   wrap/
-    wrapAction.ts         # CodeActionProvider: config'ten dinamik aksiyonlar
-    wrapCommand.ts        # command: span bul -> template uygula -> insertSnippet -> format
-  util/
-    indentation.ts        # trailing comma yardımcıları
-    logger.ts             # output channel sarmalayıcı
+    wrapAction.ts         # CodeActionProvider: dynamic actions from config
+    wrapCommand.ts        # command: find span -> apply template -> insertSnippet -> format
+  ui/
+    wrapperWizard.ts      # Add/Manage Wrapper command wizards
+    wrappersView.ts       # Activity Bar webview (form + list)
 test/
-  unit/ integration/ fixtures/*.dart
+  unit/ integration/
 ```
 
-## Fazlar
+## Phases
 
-### Phase 0 — Keşif & kararlar
-**Amaç:** Soruları netleştir, kararları kilitle.
-**Kabul:** Karar günlüğü dolu, ROADMAP kilitli.
-- [x] 0.1 Sorular yanıtlandı (3 tur AskUserQuestion)
-- [x] 0.2 Kararlar günlüğe yazıldı, ROADMAP oluşturuldu
+### Phase 0 — Discovery & decisions
+- [x] 0.1 Questions answered (3 rounds of AskUserQuestion)
+- [x] 0.2 Decisions logged, ROADMAP created
 
 ### Phase 1 — Scaffold
-**Amaç:** `F5` ile açılan, tek "Hello wrappy" komutu olan boş extension.
-**Kabul:** `F5` → Extension Development Host'ta `Wrappy: Hello` komutu çalışıyor; `npm run compile`/lint temiz.
-- [x] 1.1 package.json + tsconfig + esbuild + .eslintrc + .prettierrc + .vscodeignore + .gitignore + launch.json + tasks.json (commit 227c78a)
-- [x] 1.2 src/extension.ts + Output channel + `wrappy.hello` komutu (commit 227c78a)
-- [x] 1.3 `git init` + ilk commit; `npm install` ✓, compile ✓, typecheck ✓, lint ✓, dist/extension.js üretildi
+**Acceptance:** `F5` → `Wrappy: Hello` command runs in the Extension Development Host; compile/lint clean.
+- [x] 1.1 package.json + tsconfig + esbuild + ESLint + Prettier + .vscodeignore + .gitignore + launch.json + tasks.json
+- [x] 1.2 src/extension.ts + Output channel + `wrappy.hello` command
+- [x] 1.3 `git init` + first commit; npm install / compile / typecheck / lint all green
 
-### Phase 2 — Config şeması & okuma
-**Amaç:** `wrappy.wrappers` settings okuma + doğrulama.
-**Kabul:** Geçerli config okunup loglanıyor; bozuk entry sessizce atlanıyor, çökmüyor.
-- [x] 2.1 package.json contributes.configuration (`wrappy.wrappers` items şeması, `wrappy.titlePrefix`)
-- [x] 2.2 config/schema.ts tipleri + sabitler (WIDGET_PLACEHOLDER, CONFIG_KEYS, FieldType, RawWrapperConfig, WrapperDefinition)
-- [x] 2.3 config/configReader.ts (readConfig + saf `validateWrappers`) + config/templateBuilder.ts (buildTemplate/buildLabel) + extension.ts'te aktivasyon & onDidChangeConfiguration logu
+### Phase 2 — Config schema & reading
+**Acceptance:** valid config read & logged; bad entries skipped silently, no crash.
+- [x] 2.1 package.json contributes.configuration (`wrappy.wrappers` items schema, `wrappy.titlePrefix`)
+- [x] 2.2 config/schema.ts types + constants
+- [x] 2.3 config/configReader.ts (readConfig + pure `validateWrappers`) + config/templateBuilder.ts + activation/onDidChangeConfiguration logging
 
-### Phase 3 — CodeActionProvider iskeleti
-**Amaç:** Dart diline register; statik test aksiyonu.
-**Kabul:** Dart dosyasında cmd+. menüde "Wrap with MxTest" görünüyor.
-- [ ] 3.1 wrap/wrapAction.ts statik aksiyon
-- [ ] 3.2 extension.ts'te registerCodeActionsProvider (dil: dart)
+### Phase 3 — CodeActionProvider skeleton
+- [x] 3.1 wrap/wrapAction.ts — WrapWithWidgetProvider + WRAP_ACTION_KIND (RefactorRewrite.wrappy), static action
+- [x] 3.2 registerCodeActionsProvider (language: dart, scheme: file) + metadata
 
-### Phase 4 — Widget tespiti (heuristik)
-**Amaç:** İmleçteki widget aralığını bul.
-**Kabul:** Span unit testleri yeşil.
-- [ ] 4.1 detection/widgetSpanFinder.ts arayüz + HeuristicWidgetSpanFinder
-- [ ] 4.2 Kenar durum unit testleri (nested, named args, trailing comma, string, generic)
+### Phase 4 — Widget detection (heuristic)
+**Acceptance:** span unit tests green.
+- [x] 4.1 detection/widgetSpanFinder.ts — interface + HeuristicWidgetSpanFinder (single-pass scan; skips strings/comments/interpolation/generics/named-ctor; picks innermost; head-only)
+- [x] 4.2 Test infra (tsx + node:test, `npm run test:unit`) + edge-case unit tests
 
-### Phase 5 — Wrap dönüşümü
-**Amaç:** Template uygula + span değiştir.
-**Kabul:** Tek sarmalayıcıyla gerçek kod değişiyor.
-- [ ] 5.1 config/templateBuilder.ts ($WIDGET$ replace)
-- [ ] 5.2 wrap/wrapCommand.ts edit uygulaması (snippet'siz)
+### Phase 5 — Wrap transform (+ folds Phase 7)
+**Acceptance:** real code changes with a wrapper.
+- [x] 5.1 templateBuilder + applyTemplate/buildSnippet + tests
+- [x] 5.2 wrap/wrapCommand.ts — `wrappy.wrap` command
+- [x] 5.3 wrapAction provider generates dynamic actions from config (titlePrefix + each wrapper) + command registration + finder injection
+- [x] 5.4 example `.vscode/settings.json` + examples/sample.dart + .vscodeignore examples/
 
 ### Phase 6 — Indent + format
-**Amaç:** Trailing comma + Format Document.
-**Kabul:** Sarmalama sonrası düzgün girinti.
-- [ ] 6.1 util/indentation.ts + formatDocument tetikleme
+- [x] 6.1 trigger `editor.action.formatDocument` after the edit (silent if no formatter)
+- [x] 6.2 `wrappy.formatAfterWrap` setting
 
-### Phase 7 — Dinamik aksiyon üretimi
-**Amaç:** Config'teki tüm sarmalayıcılar menüde.
-**Kabul:** Config'e widget eklenince menüde otomatik görünüyor.
-- [ ] 7.1 wrapAction.ts config'ten dinamik aksiyon + titlePrefix
+### Phase 7 — Dynamic action generation → **MERGED INTO Phase 5**
+- [x] 7.1 done in Phase 5.3
 
-### Phase 8 — Builder alanı + tabstop
-**Amaç:** builder fieldType + insertSnippet tabstop.
-**Kabul:** Builder sarmalama doğru, tabstop geçişi çalışıyor.
-- [ ] 8.1 templateBuilder builder desteği (signature => $WIDGET$)
-- [ ] 8.2 wrapCommand insertSnippet + snippetSuffix tabstop
+### Phase 8 — Builder field + tabstop
+- [x] 8.1 builder support (signature => $WIDGET$)
+- [x] 8.2 wrapCommand moved to insertSnippet + escapeSnippet/buildSnippet/hasTabstops (escape `$` in the widget text; skip auto-format when a tabstop is present)
 
-### Phase 9 — Kenar durumlar & test suite
-**Amaç:** Integration testleri + fixture'lar.
-**Kabul:** Unit + integration yeşil.
-- [ ] 9.1 test/integration (@vscode/test-electron) + fixtures/*.dart
-- [ ] 9.2 widget bulunamadı / boş config / çoklu eşleşme zarif ele alma
+### Phase 9 — Edge cases & test suite
+**Acceptance:** unit + integration green.
+- [x] 9.1 test/integration/extension.test.ts (@vscode/test-electron, .vscode-test.mjs, compile-tests/pretest)
+- [x] 9.2 edge cases: wrap command transforms, actions offered from config, no widget → no action, empty config → no action, malformed entry skipped (no crash)
 
 ### Phase 10 — Polish
-**Amaç:** README, ikon, packaging.
-**Kabul:** `.vsix` üretiliyor, temiz kurulumda çalışıyor.
-- [ ] 10.1 README (kurulum, config örnekleri, akış)
-- [ ] 10.2 ikon + LICENSE + `vsce package`
+**Acceptance:** `.vsix` builds and works on a clean install.
+- [x] 10.1 README (install, config examples, wrapper + setting tables, flow, limitations)
+- [x] 10.2 icon (media/icon.png 128×128, SVG source), package.json metadata, @vscode/vsce, `npm run vsix`
 
-### Phase 11 (opsiyonel) — v2
+### Phase 11 (optional) — v2
 - [ ] 11.1 Unwrap
-- [ ] 11.2 Structured settings UI
+- [x] 11.2 Wrapper management UI — (a) command wizard: `Wrappy: Add Wrapper` + `Wrappy: Manage Wrappers` (src/ui/wrapperWizard.ts); (b) Activity Bar **side panel WebviewView** (`Wrappy` → `Wrappers`): full form (each field a text input, required/optional labels, widget/builder selector, live preview, scope selector) + list (Edit/Delete), writes to settings.json, auto-refreshes on config change (src/ui/wrappersView.ts). [TreeView tried first, upgraded to a webview for the form.]
 - [ ] 11.3 Selection / multi-cursor
 
-## Örnek Config (hedef şema)
+## Example config (target schema)
 ```jsonc
 // .vscode/settings.json
 "wrappy.titlePrefix": "Wrap with ",
 "wrappy.wrappers": [
-  { "widget": "MxButton",  "field": "child",   "fieldType": "widget",  "snippetSuffix": "onTap: $1" },
-  { "widget": "MxLayout",  "field": "builder", "fieldType": "builder", "builderSignature": "(context)" },
-  { "widget": "Padding",   "template": "Padding(padding: const EdgeInsets.all($1), child: $WIDGET$,)" }
+  { "widget": "AppButton", "field": "child", "snippetSuffix": "onPressed: $1" },
+  { "widget": "ResponsiveBuilder", "field": "builder", "fieldType": "builder", "builderSignature": "(context, constraints)" },
+  { "widget": "AppPadding", "template": "AppPadding(\n  size: ${1:AppSpacing.md},\n  child: $WIDGET$,\n)" }
 ]
 ```

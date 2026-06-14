@@ -12,4 +12,9 @@ tsconfig.json
 **/*.map
 **/*.ts
 .github/**
+examples/**
+media/icon.svg
+.vscode-test.mjs
+.vscode-test/**
 ROADMAP.md
+CONTRIBUTING.md

@@ -1,0 +1,51 @@
+{
+  // Prefix shown before each label in the cmd+. (Quick Fix) menu.
+  "wrappy.titlePrefix": "Wrappy: ",
+
+  // Example wrappers named like the shared/ widgets you'd have in a real project (your own design system)
+  "wrappy.wrappers": [
+    // --- widget field: "child" (the default fieldType is "widget") ---
+    { "widget": "AppCard", "field": "child" },
+    { "widget": "AppContainer", "field": "child" },
+
+    // child field + an interactive tabstop ($1) you fill right after wrapping
+    { "widget": "AppButton", "field": "child", "snippetSuffix": "onPressed: $1" },
+    { "widget": "AppTappable", "field": "child", "snippetSuffix": "onTap: $1" },
+
+    // --- widget field with a different field name: "body" ---
+    { "widget": "AppScaffold", "field": "body" },
+
+    // --- builder field: standalone (context) ---
+    {
+      "widget": "AppBuilder",
+      "field": "builder",
+      "fieldType": "builder",
+      "builderSignature": "(context)"
+    },
+
+    // --- builder field: (context, constraints) ---
+    {
+      "widget": "ResponsiveBuilder",
+      "field": "builder",
+      "fieldType": "builder",
+      "builderSignature": "(context, constraints)"
+    },
+
+    // --- builder field: (context, index) ---
+    {
+      "widget": "AppListView",
+      "field": "itemBuilder",
+      "fieldType": "builder",
+      "builderSignature": "(context, index)"
+    },
+
+    // --- named constructor — use a dot in the widget name ---
+    { "widget": "AppButton.icon", "field": "child", "snippetSuffix": "onPressed: $1" },
+
+    // --- raw template: full control + an editable variant placeholder (${1:...}) ---
+    {
+      "widget": "AppPadding",
+      "template": "AppPadding(\n  size: ${1:AppSpacing.md},\n  child: $WIDGET$,\n)"
+    }
+  ]
+}
