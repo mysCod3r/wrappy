@@ -25,7 +25,7 @@ type InboundMessage =
   | { type: 'ready' }
   | { type: 'save'; scope: ScopeKey; index: number | null; raw: RawWrapperConfig }
   | { type: 'delete'; scope: ScopeKey; index: number }
-  | { type: 'openJson' };
+  | { type: 'openJson'; scope: ScopeKey };
 
 /**
  * Activity Bar'daki "Wrappers" panelini bir form + liste olarak render eden
@@ -65,9 +65,15 @@ export class WrappersWebviewProvider implements vscode.WebviewViewProvider {
       case 'ready':
         this.refresh();
         return;
-      case 'openJson':
-        await vscode.commands.executeCommand('workbench.action.openSettingsJson');
+      case 'openJson': {
+        const hasWorkspace = !!vscode.workspace.workspaceFolders?.length;
+        const command =
+          msg.scope === 'workspace' && hasWorkspace
+            ? 'workbench.action.openWorkspaceSettingsFile'
+            : 'workbench.action.openSettingsJson';
+        await vscode.commands.executeCommand(command);
         return;
+      }
       case 'delete':
         await deleteWrapperEntry(targetOf(msg.scope), msg.index);
         return;
@@ -382,7 +388,7 @@ const WEBVIEW_HTML = String.raw`<!DOCTYPE html>
     resetForm();
   });
   document.getElementById('reset').addEventListener('click', resetForm);
-  document.getElementById('openJson').addEventListener('click', function(){ vscode.postMessage({ type: 'openJson' }); });
+  document.getElementById('openJson').addEventListener('click', function(){ vscode.postMessage({ type: 'openJson', scope: els.scope.value }); });
 
   ['widget','field','fieldType','builderSignature','snippetSuffix','template'].forEach(function(id){
     document.getElementById(id).addEventListener('input', updatePreview);
