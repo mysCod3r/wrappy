@@ -1,9 +1,8 @@
 {
   // Prefix shown before each label in the cmd+. (Quick Fix) menu.
-  "wrappy.titlePrefix": "Wrap with ",
+  "wrappy.titlePrefix": "Wrappy: ",
 
-  // Example wrappers named like the shared/ widgets you'd have in a real project
-  // (your own design system), NOT the framework's built-in widgets.
+  // Example wrappers named like the shared/ widgets you'd have in a real project (your own design system)
   "wrappy.wrappers": [
     // --- widget field: "child" (the default fieldType is "widget") ---
     { "widget": "AppCard", "field": "child" },

@@ -76,8 +76,8 @@
       "properties": {
         "wrappy.titlePrefix": {
           "type": "string",
-          "default": "Wrap with ",
-          "markdownDescription": "Prefix added before wrapper labels in the quick-fix menu (e.g. `Wrap with Center`)."
+          "default": "Wrappy: ",
+          "markdownDescription": "Prefix added before wrapper labels in the quick-fix menu (e.g. `Wrappy: AppButton`)."
         },
         "wrappy.formatAfterWrap": {
           "type": "boolean",

@@ -3,8 +3,12 @@ import { readConfig } from '../config/configReader';
 import { WidgetSpanFinder } from '../detection/widgetSpanFinder';
 import { WrapRequest, WRAP_COMMAND_ID } from './wrapCommand';
 
-/** The code action kind Wrappy actions belong to (a sub-group under Refactor). */
-export const WRAP_ACTION_KIND = vscode.CodeActionKind.RefactorRewrite.append('wrappy');
+/**
+ * The code action kind Wrappy actions belong to. A QuickFix sub-kind so the items
+ * appear under the "Quick Fix" group with a lightbulb icon (VS Code derives the
+ * group header and icon from the kind; custom group titles/icons are not supported).
+ */
+export const WRAP_ACTION_KIND = vscode.CodeActionKind.QuickFix.append('wrappy');
 
 /** The code action kinds Wrappy provides (for registration metadata). */
 export const WRAPPY_CODE_ACTION_METADATA: vscode.CodeActionProviderMetadata = {

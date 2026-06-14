@@ -75,7 +75,7 @@ export const DEFAULT_IGNORED_WIDGETS: readonly string[] = [
 ];
 
 /** Default prefix for action titles. */
-export const DEFAULT_TITLE_PREFIX = 'Wrap with ';
+export const DEFAULT_TITLE_PREFIX = 'Wrappy: ';
 
 /** Default for triggering "Format Document" after a wrap. */
 export const DEFAULT_FORMAT_AFTER_WRAP = true;

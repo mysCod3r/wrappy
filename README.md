@@ -16,7 +16,7 @@ into the analysis server and **cannot be extended**. Real projects collect their
 own wrappers** to the cmd+. (Quick Fix) menu:
 
 ```dart
-// Cursor on Text → cmd+. → "Wrap with AppButton"
+// Cursor on Text → cmd+. → "Wrappy: AppButton" (under the Quick Fix group)
 Text('Hello')
 
 // Result:
@@ -70,7 +70,7 @@ Add to `settings.json` (global) or `.vscode/settings.json` (workspace — overri
 
 ```jsonc
 {
-  "wrappy.titlePrefix": "Wrap with ",
+  "wrappy.titlePrefix": "Wrappy: ",
   "wrappy.wrappers": [
     // --- widget field: "child" (the default) ---
     { "widget": "AppCard", "field": "child" },
@@ -135,7 +135,7 @@ it. The same works for any field — `$1`, `${1:default}`, `$0` (final cursor).
 
 | Setting | Default | Description |
 |---|---|---|
-| `wrappy.titlePrefix` | `"Wrap with "` | Prefix added before menu labels. |
+| `wrappy.titlePrefix` | `"Wrappy: "` | Prefix added before menu labels (e.g. `Wrappy: AppButton`). |
 | `wrappy.formatAfterWrap` | `true` | Trigger "Format Document" after a wrap? (Skipped for tabstop wraps.) |
 | `wrappy.ignoreWidgets` | `[]` | Wrap is not offered when the cursor is on one of these. Common non-widget types (`EdgeInsets`, `TextStyle`, `Duration`, `Color`, `BoxDecoration` …) are ignored by default; add **your own** types here. |
 
