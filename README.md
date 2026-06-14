@@ -48,9 +48,11 @@ code --install-extension wrappy-0.0.1.vsix
 
 ## Sarmalayıcı ekleme / yönetme
 
-İki yol var:
+Üç yol var:
 
-- **Komut sihirbazı (önerilen, JSON'a dokunmadan):** Komut paleti (`Cmd/Ctrl+Shift+P`) →
+- **Side panel (Activity Bar → Wrappy):** Sarmalayıcıları liste halinde gör; başlıktaki **+** ile
+  ekle, satırdaki **🗑** ile sil, **⟳** ile yenile. Liste boşken "Sarmalayıcı Ekle" butonu çıkar.
+- **Komut sihirbazı:** Komut paleti (`Cmd/Ctrl+Shift+P`) →
   - **`Wrappy: Add Wrapper`** — widget adı, alan tipi (widget/builder), alan adı, (builder ise) imza
     ve opsiyonel ek argümanları (`onTap: $1`) adım adım sorar; Workspace veya User ayarlarına yazar.
   - **`Wrappy: Manage Wrappers`** — tanımlı sarmalayıcıları listeler, seçileni siler.

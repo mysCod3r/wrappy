@@ -17,7 +17,7 @@ interface ScopedEntry {
 }
 
 /** Belirli bir scope'taki ham wrappers dizisini döner (merge edilmemiş). */
-function scopedWrappers(target: vscode.ConfigurationTarget): RawWrapperConfig[] {
+export function scopedWrappers(target: vscode.ConfigurationTarget): RawWrapperConfig[] {
   const inspect = vscode.workspace
     .getConfiguration(CONFIG_SECTION)
     .inspect<RawWrapperConfig[]>(CONFIG_KEYS.wrappers);
@@ -208,11 +208,21 @@ export async function manageWrappersCommand(): Promise<void> {
     return;
   }
 
-  const next = scopedWrappers(picked.entry.target);
-  next.splice(picked.entry.index, 1);
+  await deleteWrapperEntry(picked.entry.target, picked.entry.index);
+  void vscode.window.showInformationMessage(`Wrappy: "${picked.label}" silindi.`);
+}
+
+/** Verilen scope'taki indexteki sarmalayıcıyı siler (onay sormadan). */
+export async function deleteWrapperEntry(
+  target: vscode.ConfigurationTarget,
+  index: number,
+): Promise<void> {
+  const next = scopedWrappers(target);
+  if (index < 0 || index >= next.length) {
+    return;
+  }
+  next.splice(index, 1);
   await vscode.workspace
     .getConfiguration(CONFIG_SECTION)
-    .update(CONFIG_KEYS.wrappers, next.length ? next : undefined, picked.entry.target);
-
-  void vscode.window.showInformationMessage(`Wrappy: "${picked.label}" silindi.`);
+    .update(CONFIG_KEYS.wrappers, next.length ? next : undefined, target);
 }
