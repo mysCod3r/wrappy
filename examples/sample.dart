@@ -9,15 +9,23 @@ class SampleWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text('Hello'),
-        Icon(Icons.star),
-        Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Text('Nested widget'),
+    return AppScaffold(
+      body: AppPadding.medium(
+        child: Column(
+          children: [
+            AppButton(
+              child: Text('Hello'),
+              onPressed: () {
+                // do something
+              },
+            ),
+            ResponsiveBuilder(
+              builder: (context, constraints) => Icon(Icons.star),
+            ),
+            Text('Nested widget'),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
