@@ -3,9 +3,13 @@
   "displayName": "Wrappy — Wrap with Widget",
   "description": "Customizable \"Wrap with widget\" code actions for Flutter/Dart, powered by your own design system widgets.",
   "version": "0.0.1",
-  "publisher": "wrappy",
+  "publisher": "mysCod3r",
   "license": "MIT",
   "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#4f46e5",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/mysCod3r/wrappy.git"
