@@ -8,6 +8,10 @@
   <b>Customizable</b> "Wrap with widget" code actions for Flutter/Dart.
 </p>
 
+<p align="center">
+  <img src="media/demo.gif" alt="Wrappy demo — wrapping a widget from the cmd+. menu" width="800" />
+</p>
+
 ---
 
 The Dart/Flutter extension's **"Wrap with Column / Container / Center"** quick fixes are baked
