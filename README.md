@@ -48,7 +48,13 @@ AppButton(
 
 ## Install
 
-> Not on the Marketplace yet. Local install via `.vsix`:
+From the **VS Code Marketplace** — search for **Wrappy** in the Extensions view, or run:
+
+```
+ext install mysCod3r.wrappy
+```
+
+Or build and install a local `.vsix`:
 
 ```bash
 npm install
